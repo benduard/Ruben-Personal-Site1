@@ -1,111 +1,187 @@
-/* Site-wide motion: scroll reveals below the hero and a two-part cursor.
-   No library, so it stays tiny on pages without GSAP. The hidden starting state
-   only applies under html.motion, which the inline head script sets and removes
-   again if this file never runs, so content is never stuck invisible. */
+/* Site-wide motion below the hero, no library.
+   - Text streams in token by token, like generated output, with a caret that leaves when done.
+   - Short mono figures (numbers, labels, statuses) roll like a ticker before they settle.
+   - Blocks fade in as they enter the view.
+   - Cursor: a small chart crosshair whose centre mark follows the section's subject.
+   The hidden starting state only applies under html.motion, which the inline head script
+   sets and removes again if this file never runs, so content is never stuck invisible. */
 
 const html = document.documentElement;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const inHero = (el: Element) => !!el.closest("#hero") || !!el.closest("[data-no-reveal]");
 
-/* ---------- Scroll reveals ---------- */
-const CANDIDATES =
-  "main :is([data-head], h2, h3, p, li, dl > div, aside > div, form > *, nav, [data-reveal])";
+/* ---------- Units: the blocks that fade in ---------- */
+const UNITS = "main :is([data-head], h2, h3, p, li, dl > div, aside > div, form > *, nav, [data-reveal])";
+/* Text that streams in */
+const STREAM = "main :is(h2, h3, p:not(.font-mono), dd, [data-stream])";
+/* Short mono figures that roll */
+const TICKER = "main :is(.font-mono, [data-ticker])";
 
-function setupReveals() {
-  const all = Array.from(document.querySelectorAll<HTMLElement>(CANDIDATES)).filter(
-    (el) => !el.closest("#hero") && !el.closest("[data-no-reveal]"),
-  );
-  const set = new Set(all);
-  const roots: HTMLElement[] = [];
-  for (const el of all) {
-    let p = el.parentElement;
-    let nested = false;
-    while (p && p !== document.body) {
-      if (set.has(p)) { nested = true; break; }
-      p = p.parentElement;
+/* ---------- Token stream ---------- */
+// Split each word into pieces of about four letters, the way a model emits tokens
+function tokenise(el: HTMLElement): HTMLElement[] {
+  const tokens: HTMLElement[] = [];
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+  for (const node of nodes) {
+    const parts = (node.nodeValue ?? "").split(/(\s+)/);
+    if (!parts.some((p) => p.trim())) continue;
+    const frag = document.createDocumentFragment();
+    for (const part of parts) {
+      if (!part) continue;
+      if (!part.trim()) { frag.append(part); continue; }
+      const word = document.createElement("span");
+      word.className = "tw";
+      const pieces = part.length > 6 ? part.match(/.{1,4}/g)! : [part];
+      for (const piece of pieces) {
+        const t = document.createElement("span");
+        t.className = "tk";
+        t.textContent = piece;
+        word.append(t);
+        tokens.push(t);
+      }
+      frag.append(word);
     }
-    if (nested) el.classList.add("in"); // the outer block carries the motion
-    else roots.push(el);
+    node.replaceWith(frag);
   }
+  return tokens;
+}
 
-  // Split statements marked data-words into words that rise one after another
-  for (const el of document.querySelectorAll<HTMLElement>("[data-words]")) {
-    const words = (el.textContent ?? "").trim().split(/\s+/);
-    el.setAttribute("aria-label", words.join(" "));
-    el.textContent = "";
-    words.forEach((w, i) => {
-      const outer = document.createElement("span");
-      outer.className = "w";
-      outer.setAttribute("aria-hidden", "true");
-      const inner = document.createElement("span");
-      inner.textContent = w;
-      inner.style.setProperty("--wi", String(i));
-      outer.append(inner);
-      el.append(outer, " ");
-    });
-  }
+function stream(el: HTMLElement & { _tokens?: HTMLElement[] }, delay: number): Promise<void> {
+  const tokens = el._tokens ?? [];
+  if (!tokens.length) return Promise.resolve();
+  const heading = /^H[1-3]$/.test(el.tagName) || el.dataset.stream === "slow";
+  const step = heading ? 55 : Math.max(8, Math.min(26, 900 / tokens.length));
+  const caret = document.createElement("span");
+  caret.className = "caret";
+  caret.setAttribute("aria-hidden", "true");
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const start = performance.now();
+      let shown = 0;
+      const frame = (now: number) => {
+        const n = Math.min(tokens.length, Math.floor((now - start) / step) + 1);
+        if (n > shown) {
+          for (let i = shown; i < n; i++) tokens[i].classList.add("on");
+          tokens[n - 1].after(caret);
+          shown = n;
+        }
+        if (shown < tokens.length) requestAnimationFrame(frame);
+        else {
+          caret.classList.add("gone");
+          setTimeout(() => caret.remove(), 400);
+          resolve();
+        }
+      };
+      requestAnimationFrame(frame);
+    }, delay);
+  });
+}
+
+/* ---------- Ticker roll ---------- */
+const DIGITS = "0123456789";
+const LOWER = "abcdefghijklmnopqrstuvwxyz";
+function randomLike(c: string) {
+  if (/\d/.test(c)) return DIGITS[(Math.random() * 10) | 0];
+  if (/[a-z]/.test(c)) return LOWER[(Math.random() * 26) | 0];
+  if (/[A-Z]/.test(c)) return LOWER[(Math.random() * 26) | 0].toUpperCase();
+  return c;
+}
+function roll(el: HTMLElement & { _final?: string }, delay: number) {
+  const final = el._final ?? el.textContent ?? "";
+  const chars = [...final];
+  const total = 380 + Math.min(chars.length, 20) * 14;
+  setTimeout(() => {
+    const start = performance.now();
+    let last = 0;
+    const frame = (now: number) => {
+      const t = now - start;
+      if (t >= total) { el.textContent = final; return; }
+      if (now - last > 45) {
+        last = now;
+        el.textContent = chars
+          .map((c, i) => (t > 120 + (i / chars.length) * (total - 120) ? c : randomLike(c)))
+          .join("");
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }, delay);
+}
+
+/* ---------- Reveal wiring ---------- */
+function setupReveals() {
+  const all = Array.from(document.querySelectorAll<HTMLElement>(UNITS)).filter((el) => !inHero(el));
+  const set = new Set(all);
+  const units = all.filter((el) => {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (set.has(p)) { el.classList.add("in"); return false; } // the outer block carries the fade
+    }
+    return true;
+  });
 
   if (reduce || !("IntersectionObserver" in window)) {
-    roots.forEach((el) => el.classList.add("in"));
+    units.forEach((el) => el.classList.add("in"));
     return;
   }
 
+  // Short leaf mono text rolls; long or nested text is left alone
+  const tickers = Array.from(document.querySelectorAll<HTMLElement & { _final?: string }>(TICKER)).filter(
+    (el) => !inHero(el) && !el.closest("form") && el.children.length === 0 && (el.textContent ?? "").trim().length <= 32,
+  );
+  tickers.forEach((el) => (el._final = el.textContent ?? ""));
+  const tickerSet = new Set<HTMLElement>(tickers);
+
+  const streams = Array.from(document.querySelectorAll<HTMLElement & { _tokens?: HTMLElement[] }>(STREAM)).filter(
+    (el) => !inHero(el) && !el.closest("form") && !tickerSet.has(el) && !el.parentElement?.closest("[data-stream]"),
+  );
+  streams.forEach((el) => (el._tokens = tokenise(el)));
+  html.classList.add("tokens");
+
   const io = new IntersectionObserver(
     (entries) => {
-      // Items that arrive together get a short stagger, in reading order
       const shown = entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement);
       shown.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-      shown.forEach((el, i) => {
-        el.style.setProperty("--d", `${Math.min(i, 6) * 70}ms`);
-        el.classList.add("in");
-        io.unobserve(el);
+      shown.forEach((unit, i) => {
+        io.unobserve(unit);
+        const d = Math.min(i, 6) * 90;
+        unit.style.setProperty("--d", `${d}ms`);
+        unit.classList.add("in");
+        tickers.filter((t) => unit === t || unit.contains(t)).forEach((t, j) => roll(t, d + j * 60));
+        // Streams inside one block run one after another, like a single reply
+        const mine = streams.filter((s) => unit === s || unit.contains(s));
+        mine.reduce<Promise<void>>((p, s, j) => p.then(() => stream(s, j === 0 ? d + 120 : 60)), Promise.resolve());
       });
     },
     { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
   );
-  roots.forEach((el) => io.observe(el));
+  units.forEach((el) => io.observe(el));
 }
 
-/* ---------- Cursor ---------- */
+/* ---------- Cursor: chart crosshair ---------- */
 function setupCursor() {
   if (reduce || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
-  const dot = document.createElement("div");
-  const ring = document.createElement("div");
-  const label = document.createElement("span");
-  dot.className = "cur-dot";
-  ring.className = "cur-ring";
-  label.className = "cur-label";
-  ring.append(label);
-  for (const el of [dot, ring]) el.setAttribute("aria-hidden", "true");
-  document.body.append(ring, dot);
-
-  let x = -100, y = -100, rx = -100, ry = -100;
-  let raf = 0;
-  let seen = false;
-
-  const tick = () => {
-    rx += (x - rx) * 0.2;
-    ry += (y - ry) * 0.2;
-    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
-    raf = Math.abs(x - rx) + Math.abs(y - ry) > 0.1 ? requestAnimationFrame(tick) : 0;
-  };
+  const cur = document.createElement("div");
+  cur.className = "cur";
+  cur.setAttribute("aria-hidden", "true");
+  cur.innerHTML =
+    '<i class="cur-arm a1"></i><i class="cur-arm a2"></i><i class="cur-arm a3"></i><i class="cur-arm a4"></i>' +
+    '<i class="cur-mark"></i><span class="cur-label"></span>';
+  const label = cur.querySelector<HTMLElement>(".cur-label")!;
+  document.body.append(cur);
 
   const INTERACTIVE = "a, button, summary, label, select, [role='button']";
   const TEXT = "input:not([type=checkbox]):not([type=radio]), textarea";
+  let seen = false;
 
   addEventListener(
     "pointermove",
     (e) => {
       if (e.pointerType !== "mouse") return;
-      x = e.clientX;
-      y = e.clientY;
-      dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      if (!seen) {
-        seen = true;
-        rx = x; ry = y;
-        html.classList.add("cur-on");
-      }
-      if (!raf) raf = requestAnimationFrame(tick);
+      cur.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      if (!seen) { seen = true; html.classList.add("cur-on"); }
 
       const t = e.target as Element;
       const textField = t.closest?.(TEXT);
@@ -115,6 +191,8 @@ function setupCursor() {
       html.classList.toggle("cur-link", !!hit);
       html.classList.toggle("cur-named", !!named);
       if (named) label.textContent = named.dataset.cursor ?? "";
+      const mode = t.closest?.<HTMLElement>("[data-cur]")?.dataset.cur ?? "point";
+      if (html.dataset.cur !== mode) html.dataset.cur = mode;
     },
     { passive: true },
   );
