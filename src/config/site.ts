@@ -40,6 +40,23 @@ export const site = {
     { title: "Follow-up automations", text: "Instant text-back and review requests that run on GoHighLevel." },
     { title: "Websites that book appointments", text: "Sites for local businesses where a visitor can book an appointment." },
   ],
+  /* Story pieces and dates only Ruben can supply. null renders as a dashed [ ] placeholder; never fill these in by guessing. */
+  story: {
+    dates: {
+      enrolled: null as string | null,
+      minor: null as string | null,
+      founded: null as string | null,
+      leadScraper: null as string | null,
+      backtester: null as string | null,
+      openclips: null as string | null,
+    },
+    notes: {
+      whyEconomics: null as string | null,
+      learningAI: null as string | null,
+      whyNorthstar: null as string | null,
+      gotWrong: null as string | null,
+    },
+  },
   email: "hello@rubenvalderrama.com",
   emailIsPlaceholder: true,
   formLive: false,
