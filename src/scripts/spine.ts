@@ -44,6 +44,8 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
   let anchorL: { l: number; el: SVGCircleElement }[] = [];
   let secTops: { el: HTMLElement; y: number }[] = [];
   let secBounds: { el: HTMLElement; top: number; bottom: number }[] = [];
+  /* Figures and text the cursor readout must not cover, relative to #paper */
+  let obstacles: { l: number; r: number; t: number; b: number }[] = [];
 
   const rel = (r: DOMRect, base: DOMRect) => ({ x: r.left - base.left, y: r.top - base.top });
 
@@ -161,6 +163,10 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
       stops.append(c);
       return { l: lenAtY(p.y), el: c };
     });
+    obstacles = Array.from(paper.querySelectorAll<HTMLElement>(".fig .plot svg, figcaption, .rail p, .note :is(h2, h3, p, li, a)"))
+      .filter((el) => el.offsetParent !== null || el instanceof SVGElement)
+      .map((el) => { const r = el.getBoundingClientRect(); return { l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top }; })
+      .filter((o) => o.r > o.l && o.b > o.t);
     secBounds = sections.map((el) => { const r = el.getBoundingClientRect(); return { el, top: r.top - base.top, bottom: r.bottom - base.top }; });
     secTops = sections.map((el) => ({ el, y: el.getBoundingClientRect().top - base.top + (isDesk ? 100 : 60) }));
 
@@ -225,8 +231,21 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
     document.body.append(guide, ro);
     const SKIP = "a, button, input, select, textarea, label, summary, #hero";
     let guideOn = false;
+    let roLabel = "", roW = 0;
+    let last: { clientX: number; clientY: number; target: EventTarget | null } | null = null;
+    // The page can scroll under a still pointer: follow it so the guide and readout never go stale
+    addEventListener("scroll", () => {
+      if (!last) return;
+      const t = document.elementFromPoint(last.clientX, last.clientY);
+      update({ clientX: last.clientX, clientY: last.clientY, target: t });
+    }, { passive: true });
     addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse" || !samples.length) return;
+      if (e.pointerType !== "mouse") return;
+      last = { clientX: e.clientX, clientY: e.clientY, target: e.target };
+      update(last);
+    }, { passive: true });
+    function update(e: { clientX: number; clientY: number; target: EventTarget | null }) {
+      if (!samples.length) return;
       const base = paper.getBoundingClientRect();
       const y = e.clientY - base.top;
       const t = e.target as Element;
@@ -240,12 +259,15 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
       guide.style.transform = `translate3d(${left}px, ${e.clientY}px, 0)`;
       guide.style.width = `${w}px`;
       const sec = secBounds.find((b) => y >= b.top && y < b.bottom);
-      ro.textContent = sec?.el.dataset.label ?? "";
-      // keep the readout off figure drawings: put it on the pointer's side of the line
-      const overFig = !!t.closest?.(".fig");
-      ro.style.opacity = overFig ? "0" : "";
-      ro.style.transform = lx < e.clientX ? `translate3d(${lx + 10}px, ${e.clientY - 16}px, 0)` : `translate3d(${lx - 10 - ro.offsetWidth}px, ${e.clientY - 16}px, 0)`;
-    }, { passive: true });
+      const label = sec?.el.dataset.label ?? "";
+      if (label !== roLabel) { roLabel = label; ro.textContent = label; roW = ro.offsetWidth; } // measure only when the label changes
+      // Try beside the line, pointer side first, above then below the guide; skip any spot on a figure or text
+      const side = lx < e.clientX ? 1 : -1;
+      const spots = [side, -side].flatMap((sd) => [-16, 8].map((dy) => ({ x: sd > 0 ? p.x + 10 : p.x - 10 - roW, y: y + dy })));
+      const free = spots.find((c) => !obstacles.some((o) => c.x < o.r + 4 && c.x + roW > o.l - 4 && c.y < o.b + 3 && c.y + 12 > o.t - 3));
+      ro.style.opacity = free ? "" : "0";
+      if (free) ro.style.transform = `translate3d(${base.left + free.x}px, ${base.top + free.y}px, 0)`;
+    }
     document.addEventListener("mouseleave", () => { guideOn = false; html.classList.remove("sp-guide-on"); });
   }
 

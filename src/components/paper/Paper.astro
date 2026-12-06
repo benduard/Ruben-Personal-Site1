@@ -66,7 +66,7 @@ const cd = candles();
 <section class="ch" id="introduction" data-label="Economics" aria-labelledby="t-econ">
   <div class="rail"><p class="tape"><b>{story.dates.enrolled ?? <span class="ph">{ASK.date}</span>}</b>Enrolled, {education.degree}</p></div>
   <div class="band">
-    <figure class="fig cap-right" data-cap="right" style="--fl: 0px">
+    <figure class="fig cap-right" data-cap="right" style="--fl: 0px; --fr: 0.15">
       <div class="plot">
         <svg viewBox="0 0 300 225" aria-hidden="true">
           <path class="ax" pathLength="1" d="M28 12 V200 H292" />
@@ -95,7 +95,7 @@ const cd = candles();
 <section class="ch" id="models" data-label="AI for Business" aria-labelledby="t-ai">
   <div class="rail"><p class="tape"><b>{story.dates.minor ?? <span class="ph">{ASK.date}</span>}</b>Minor, {education.minor}</p></div>
   <div class="band">
-    <figure class="fig cap-left" data-cap="left" style="--fl: 40px">
+    <figure class="fig cap-left" data-cap="left" style="--fl: 40px; --fr: 0.6">
       <figcaption><b>Figure 3.</b> A model grows out of the equilibrium point. Source: own work</figcaption>
       <div class="plot">
         <svg viewBox="0 0 300 225" aria-hidden="true">
@@ -121,7 +121,7 @@ const cd = candles();
 <section class="ch" id="method" data-label="Northstar" aria-labelledby="t-method">
   <div class="rail"><p class="tape"><b>{story.dates.founded ?? <span class="ph">{ASK.date}</span>}</b>Founded {company.name}</p></div>
   <div class="band">
-    <figure class="fig cap-right" data-cap="right" style="--fl: 80px">
+    <figure class="fig cap-right" data-cap="right" style="--fl: 80px; --fr: 0.3">
       <div class="plot">
         <svg viewBox="0 0 300 225" aria-hidden="true">
           <path class="s" pathLength="1" d="M12 48 C62 48 74 112 112 112 M12 112 H112 M12 176 C62 176 74 112 112 112" />
@@ -160,7 +160,7 @@ const cd = candles();
 <section class="ch" id="lead-scraper-note" data-label="Lead scraper" aria-labelledby="t-apps">
   <div class="rail"><p class="tape"><b>{story.dates.leadScraper ?? <span class="ph">{ASK.date}</span>}</b>{proj["lead-scraper"].status}</p></div>
   <div class="band">
-    <figure class="fig cap-left" data-cap="left" style="--fl: 90px">
+    <figure class="fig cap-left" data-cap="left" style="--fl: 90px; --fr: 0.75">
       <figcaption><b>Figure 5.</b> Businesses on a map, scored hot, warm or cold. Positions illustrative. Source: own work</figcaption>
       <div class="plot">
         <svg viewBox="0 0 300 200" aria-hidden="true">
@@ -188,7 +188,7 @@ const cd = candles();
 <section class="ch" id="backtester-note" data-label="Backtester" aria-labelledby="t-bt">
   <div class="rail"><p class="tape"><b>{story.dates.backtester ?? <span class="ph">{ASK.date}</span>}</b>{proj.backtester.status}</p></div>
   <div class="band">
-    <figure class="fig cap-right" data-cap="right" style="--fl: 90px">
+    <figure class="fig cap-right" data-cap="right" style="--fl: 90px; --fr: 0.45">
       <div class="plot">
         <svg viewBox="0 0 300 200" aria-hidden="true">
           <path class="ax" pathLength="1" d="M0 192 H300" />
@@ -220,7 +220,7 @@ const cd = candles();
 <section class="ch" id="openclips-note" data-label="OpenClips" aria-labelledby="t-oc">
   <div class="rail"><p class="tape"><b>{story.dates.openclips ?? <span class="ph">{ASK.date}</span>}</b>{proj.openclips.status}</p></div>
   <div class="band">
-    <figure class="fig cap-left" data-cap="left" style="--fl: 90px">
+    <figure class="fig cap-left" data-cap="left" style="--fl: 90px; --fr: 0.95">
       <figcaption><b>Figure 7.</b> One long video becomes captioned vertical clips. Source: own work</figcaption>
       <div class="plot">
         <svg viewBox="0 0 300 200" aria-hidden="true">
@@ -266,7 +266,7 @@ const cd = candles();
 <section class="ch" id="future-work" data-label="Next" aria-labelledby="t-next">
   <div class="rail"><p class="tape"><b data-ticker>{education.graduation}</b>Graduating</p></div>
   <div class="band">
-    <figure class="fig cap-below" data-cap="below" style="--fl: 250px">
+    <figure class="fig cap-below" data-cap="below" style="--fl: 250px; --fr: 0.85">
       <div class="plot">
         <svg viewBox="0 0 300 225" aria-hidden="true">
           <path class="s2" d="M18 28 C84 28 140 36 186 28 M18 28 C84 56 140 84 186 90 M18 28 C84 74 140 140 186 152 M18 28 C76 94 128 188 186 214" />
@@ -394,7 +394,7 @@ const cd = candles();
     #paper .band { grid-column: 1; grid-row: 1 / span 3; }
     #paper .note { grid-column: 2; grid-row: 2; }
     #paper .note-2 { grid-row: 3; }
-    #paper .fig { --pw: clamp(260px, 25vw, 340px); --fw: calc(var(--pw) + 216px); gap: 16px; }
+    #paper .fig { --pw: clamp(260px, 30vw, 420px); --fw: calc(var(--pw) + 216px); gap: 16px; margin-left: max(0px, calc((100% - var(--fw)) * var(--fr, 0))); }
     #paper .fig.cap-right { grid-template-columns: minmax(0, var(--pw)) minmax(140px, 200px); }
     #paper .fig.cap-left { grid-template-columns: minmax(140px, 200px) minmax(0, var(--pw)); }
     #paper .fig.cap-below { --fw: var(--pw); grid-template-columns: minmax(0, var(--pw)); }
