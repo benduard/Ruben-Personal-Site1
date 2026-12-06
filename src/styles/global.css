@@ -66,3 +66,115 @@
   padding-inline: 20px;
   @media (min-width: 64rem) { padding-inline: 48px; }
 }
+
+/* ---------- Motion below the hero (src/scripts/motion.ts) ---------- */
+@layer components {
+  /* Page titles slide in on load; transform only, so the text paints at once */
+  @keyframes title-in { from { transform: translateY(14px); } }
+  main h1:not(#hero *) { animation: title-in 0.9s var(--ease-site) both; }
+
+  html.motion main :is([data-head], h2, h3, p, li, dl > div, aside > div, form > *, nav, [data-reveal]):not(.in):not(#hero *) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  html.motion main .in {
+    transition:
+      opacity 0.7s var(--ease-site) var(--d, 0ms),
+      transform 0.9s var(--ease-site) var(--d, 0ms);
+  }
+
+  /* Section heads: the rule draws left to right, then the number and title rise */
+  html.motion [data-head] { position: relative; border-bottom-color: transparent; }
+  html.motion [data-head]::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 1px;
+    background: var(--color-line);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.2s var(--ease-site) var(--d, 0ms);
+  }
+  html.motion [data-head].in::after { transform: scaleX(1); }
+  html.motion [data-head] > * { transition: opacity 0.7s var(--ease-site), transform 0.9s var(--ease-site); }
+  html.motion [data-head]:not(.in) > * { opacity: 0; transform: translateY(60%); }
+  html.motion [data-head].in > :nth-child(2) { transition-delay: calc(var(--d, 0ms) + 120ms); }
+
+  /* Word-by-word statement */
+  [data-words] .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  [data-words] .w > span { display: inline-block; }
+  html.motion [data-words] .w > span {
+    transform: translateY(105%);
+    transition: transform 0.9s var(--ease-site) calc(var(--d, 0ms) + var(--wi) * 45ms);
+  }
+  html.motion .in[data-words] .w > span,
+  html.motion .in [data-words] .w > span { transform: none; }
+
+  /* Project rows: an accent rule plots across the row on hover */
+  .row-link { position: relative; }
+  .row-link::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 1px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease-site);
+  }
+  .row-link:hover::after, .row-link:focus-visible::after { transform: scaleX(1); }
+  .row-link:not(:hover)::after { transform-origin: right; }
+
+  /* Text links: underline draws in */
+  .u-draw { background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size 0.5s var(--ease-site), color 0.2s var(--ease-site); }
+  .u-draw:hover, .u-draw:focus-visible { background-size: 100% 1px; }
+}
+
+/* ---------- Cursor ---------- */
+@media (hover: hover) and (pointer: fine) {
+  html.cur-on, html.cur-on * { cursor: none; }
+  html.cur-on :is(input:not([type=checkbox]):not([type=radio]), textarea) { cursor: text; }
+}
+.cur-dot, .cur-ring {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-site);
+}
+html.cur-on .cur-dot, html.cur-on .cur-ring { opacity: 1; }
+html.cur-text .cur-dot, html.cur-text .cur-ring { opacity: 0; }
+.cur-dot::before {
+  content: "";
+  position: absolute;
+  width: 6px; height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  transition: transform 0.3s var(--ease-site);
+}
+.cur-ring::before {
+  content: "";
+  position: absolute;
+  width: 36px; height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  border: 1px solid rgba(237, 237, 237, 0.35);
+  transition: transform 0.45s var(--ease-site), border-color 0.3s var(--ease-site), background-color 0.3s var(--ease-site);
+}
+html.cur-link .cur-ring::before { transform: scale(1.6); border-color: var(--color-accent); }
+html.cur-link .cur-dot::before { transform: scale(0); }
+html.cur-named .cur-ring::before { transform: scale(2.3); background-color: var(--color-ink); border-color: var(--color-ink); }
+html.cur-down .cur-ring::before { transform: scale(0.8); }
+html.cur-down.cur-link .cur-ring::before { transform: scale(1.35); }
+.cur-label {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0.6);
+  font: 400 12px/1 var(--font-mono);
+  color: var(--color-bg);
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.25s var(--ease-site), transform 0.45s var(--ease-site);
+}
+html.cur-named .cur-label { opacity: 1; transform: translate(-50%, -50%) scale(1); }

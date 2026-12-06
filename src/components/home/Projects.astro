@@ -9,7 +9,7 @@ const rows = site.projects.map((p, i) => ({
 }));
 ---
 <section id="projects" class="wrap pt-16 md:pt-28" aria-labelledby="projects-title">
-  <div class="flex items-baseline gap-4 border-b border-line pb-4">
+  <div data-head class="flex items-baseline gap-4 border-b border-line pb-4">
     <span class="font-mono text-[15px] text-muted">3</span>
     <h2 id="projects-title" class="font-serif text-[40px] leading-[1.1] text-ink md:text-5xl">Projects</h2>
   </div>
@@ -18,10 +18,11 @@ const rows = site.projects.map((p, i) => ({
       <li class="border-b border-dashed border-line">
         <a
           href={r.href}
-          class="group grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 py-5 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_112px_56px] md:items-baseline md:gap-x-8 md:py-6"
+          data-cursor="Open"
+          class="row-link group grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 py-5 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_112px_56px] md:items-baseline md:gap-x-8 md:py-6"
         >
           <span class="order-2 text-right font-mono text-[13px] leading-6 text-muted md:order-4 md:text-[15px] tabular-nums">{r.n}</span>
-          <span class="order-1 text-[17px] font-medium leading-6 text-ink/80 transition-colors duration-150 ease-site group-hover:text-ink md:order-1">{r.title}</span>
+          <span class="order-1 text-[17px] font-medium leading-6 text-ink/80 transition-[color,transform] duration-300 ease-site group-hover:translate-x-1 group-hover:text-ink md:order-1">{r.title}</span>
           <span class="order-3 col-span-2 text-[15px] leading-6 text-text2 md:order-2 md:col-span-1">{r.summary}</span>
           <span class="order-4 col-span-2 font-mono text-[13px] leading-6 text-muted md:order-3 md:col-span-1">{r.status}</span>
         </a>
