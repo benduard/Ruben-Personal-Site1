@@ -33,3 +33,4 @@ dist-ssr
 .astro/
 test-results/
 playwright-report/
+.cache/

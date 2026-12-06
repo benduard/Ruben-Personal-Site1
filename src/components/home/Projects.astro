@@ -4,7 +4,7 @@ const rows = site.projects.map((p, i) => ({
   n: `3.${i + 1}`,
   href: `/projects/${p.slug}`,
   title: p.title,
-  summary: (p.abstract.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? p.abstract).trim(),
+  summary: p.summary ?? (p.abstract.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? p.abstract).trim(),
   status: p.status,
 }));
 ---

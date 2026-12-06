@@ -4,6 +4,7 @@ export type ProjectSection = { heading: string; body: string };
 export type Project = {
   slug: string;
   title: string;
+  summary?: string;
   abstract: string;
   stack: string[];
   status: string;
@@ -27,10 +28,11 @@ export const site = {
     summary:
       "Websites that book appointments, instant text-back and review requests, built on GoHighLevel for local businesses.",
   },
+  role: "Economics at Texas A&M. I build lead generation and follow-up automations.",
   lookingFor: ["finance", "AI strategy", "analytics", "consulting"],
   whatIDo: [
-    { title: "Economics", text: "Studying economics at Texas A&M University, with a minor in AI for Business." },
-    { title: "Lead generation and follow-up automations", text: "Instant text-back and review requests on GoHighLevel for local businesses, through Northstar Client Acquisitions." },
+    { title: "Lead generation", text: "Pulling local businesses from Google Maps, scoring them hot, warm or cold and sending them to GoHighLevel." },
+    { title: "Follow-up automations", text: "Instant text-back and review requests that run on GoHighLevel." },
     { title: "Websites that book appointments", text: "Sites for local businesses where a visitor can book an appointment." },
   ],
   email: "hello@rubenvalderrama.com",
@@ -50,6 +52,7 @@ export const site = {
     {
       slug: "northstar",
       title: "Northstar Client Acquisitions",
+      summary: "Lead generation and follow-up automations for local businesses, built on GoHighLevel.",
       abstract:
         "Northstar Client Acquisitions is the company I founded for local businesses. It builds websites that book appointments, and sets up instant text-back and review requests on GoHighLevel. The company site is built with Astro.",
       stack: ["Astro", "Tailwind", "GSAP", "GoHighLevel"],

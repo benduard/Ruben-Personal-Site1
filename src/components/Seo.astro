@@ -9,16 +9,18 @@ interface Props {
 }
 const { title, description, path, noindex = false, jsonLd } = Astro.props;
 /* Netlify serves each page at its folder URL, which is also what the sitemap lists */
+/* A 404 has no URL of its own to point search engines at */
+const isError = path === "/404";
 const canonical = new URL(path.endsWith("/") ? path : `${path}/`, site.url).href;
 ---
 <title>{title}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={canonical} />
+{!isError && <link rel="canonical" href={canonical} />}
 {noindex && <meta name="robots" content="noindex" />}
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:type" content="website" />
-<meta property="og:url" content={canonical} />
+{!isError && <meta property="og:url" content={canonical} />}
 <meta property="og:site_name" content={site.name} />
 <meta name="twitter:card" content="summary" />
 {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}

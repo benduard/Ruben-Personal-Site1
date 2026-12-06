@@ -9,7 +9,7 @@ const error = "mt-2 text-[14px] leading-5 text-accent";
 const options = [
   ["project-collaboration", "Project collaboration"],
   ["hiring-inquiry", "Hiring inquiry"],
-  ["ai-solutions", "AI business consulting"],
+  ["ai-solutions", "AI and automation"],
   ["just-saying-hi", "Just saying hi"],
   ["other", "Other"],
 ];
@@ -76,7 +76,7 @@ const options = [
           <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="#141415" stroke-width="2"><path d="M2.5 6.5 5 9l4.5-6" /></svg>
         </span>
       </span>
-      <label for="cf-consent" class="block py-2.5 text-[15px] leading-6 text-text2">
+      <label for="cf-consent" class="block py-2 text-[15px] leading-6 text-text2">
         I agree to receive SMS messages related to my inquiry and services. Message and data rates may apply. See the{" "}
         <a class="-my-3 inline-block py-3 text-ink underline underline-offset-4" href="/privacy-policy#sms-terms">SMS terms</a>{" "}and{" "}
         <a class="-my-3 inline-block py-3 text-ink underline underline-offset-4" href="/privacy-policy">privacy policy</a>.
@@ -100,6 +100,12 @@ const options = [
     </p>
   )}
 
+  {!live && (
+    <p class="text-[15px] leading-6 text-muted">
+      This form is not connected yet. Until it is, email me at{" "}
+      <a class="font-mono text-text2 underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+  )}
   <div>
     <button type="submit" disabled={!live}
       class="inline-flex min-h-11 items-center justify-center rounded-lg bg-ink px-6 text-[15px] font-medium text-bg transition-opacity duration-200 ease-site hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">

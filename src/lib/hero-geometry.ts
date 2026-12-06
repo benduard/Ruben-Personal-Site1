@@ -1,4 +1,3 @@
-import { site } from "../config/site";
 /**
  * Build-time geometry for the hero figure (Figure 1).
  *
@@ -153,18 +152,6 @@ export function seededRandom(seed = 11): () => number {
 }
 
 /* -------------------------------------------------------------- the story */
-
-const ed = site.education;
-const listOf = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
-
-export const STORY: [string, string][] = [
-  ["Learning how markets decide", `${ed.degree} at ${ed.school}`],
-  ["Putting models to work", `Minor in ${ed.minor}`],
-  ["Building a company on it", `Founded ${site.company.name}: lead generation and follow-up automations for local businesses`],
-  ["Tools I use every day", "A GoHighLevel lead scraper, a trading backtester and the automations behind Northstar"],
-  ["Next, your team", `Graduating ${ed.graduation}. Open to internships in ${listOf(site.lookingFor)}`],
-];
-export const GRAD_LABEL = `Graduating ${ed.graduation}`;
 
 export const INTRO_STATE: [string, string] = ["Follow the line", "Five chapters, one scroll"];
 

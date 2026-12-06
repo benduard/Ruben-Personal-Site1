@@ -5,7 +5,7 @@
  *  - "on"   >= 64rem: ScrollTrigger scrub over the tall #hero track.
  *  - "lite" < 64rem: a paused timeline that plays once (~11 s) when the figure is half in view.
  */
-import { BOXES, CHAPTER_NAMES, FULL_VIEW, INTRO_STATE, LEAD_LOOP, STORY, camScale } from "../lib/hero-geometry";
+import { BOXES, CHAPTER_NAMES, FULL_VIEW, INTRO_STATE, LEAD_LOOP, camScale } from "../lib/hero-geometry";
 
 export type HeroMode = "off" | "on" | "lite";
 
@@ -107,7 +107,7 @@ function undraw(p: SVGGeometryElement) {
 function run(gsap: GSAP, ScrollTrigger: unknown, mode: "on" | "lite") {
   const e = collect();
   const html = document.documentElement;
-  const story = STORY;
+  const story = JSON.parse(document.getElementById("hero")?.dataset.story ?? "[]") as [string, string][];
 
   /* ---------- rewind the finished picture to its undrawn start ---------- */
   html.classList.remove("hero-js");
@@ -334,7 +334,6 @@ function run(gsap: GSAP, ScrollTrigger: unknown, mode: "on" | "lite") {
 
 export async function initHero(): Promise<void> {
   const html = document.documentElement;
-  html.classList.add("hero-boot");
   const reveal = () => html.classList.remove("hero-js", "hero-on");
   if (!document.getElementById("hero") || !document.getElementById("w")) return reveal();
 
@@ -354,6 +353,9 @@ export async function initHero(): Promise<void> {
   } catch {
     return reveal(); // GSAP failed to load: keep the finished picture
   }
+  /* The 3s fallback already showed the finished picture: leave it there */
+  if (html.dataset.heroFallback) return reveal();
+  html.classList.add("hero-boot");
 
   try {
     run(gsap, ScrollTrigger, mode);

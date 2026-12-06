@@ -5,7 +5,8 @@
  * reduced-motion visitors see). src/scripts/hero.ts rewinds and animates it.
  */
 import { site } from "../config/site";
-import { buildHeroGeometry, STORY, CHAPTER_NAMES, FULL_VIEW, camScale, GRAD_LABEL } from "../lib/hero-geometry";
+import { buildHeroGeometry, CHAPTER_NAMES, FULL_VIEW, camScale } from "../lib/hero-geometry";
+import { STORY, GRAD_LABEL } from "../lib/hero-story";
 
 const g = buildHeroGeometry();
 const last = STORY.length - 1;
@@ -32,11 +33,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
   })();
 </script>
 
-<section class="hero" id="hero" aria-labelledby="hero-name">
+<section class="hero" id="hero" aria-labelledby="hero-name" data-story={JSON.stringify(STORY)}>
   <div class="hero-frame">
     <div class="hero-copy">
       <h1 id="hero-name"><span class="ln"><span>Ruben</span></span><span class="ln"><span>Valderrama</span></span></h1>
-      <p class="hero-role in"><b>Economics at Texas A&amp;M. I build AI and automation systems.</b> I founded {site.company.name}, and I graduate in {site.education.graduation}.</p>
+      <p class="hero-role in"><b>{site.role}</b> I founded {site.company.name}, and I graduate in {site.education.graduation}.</p>
       <div class="hero-actions in">
         <a class="btn" href="/contact">Get in touch</a>
         <a class="hero-link" href="#projects"><span>See the projects</span></a>
@@ -71,7 +72,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
         <path id="h-area" clip-path="url(#h-reveal)" d={g.areaD} />
         <path id="h-axis" class="soft" d="M60 40 V960 H1580" />
         <g id="h-ticks">{g.stopPts.map((p) => <line x1={p.x} y1="960" x2={p.x} y2="968" class="soft" />)}</g>
-        <text id="h-timeL" x="1500" y="985">Time</text>
+        <text id="h-timeL" x="1560" y="985" text-anchor="end">Time</text>
 
         <g id="h-xh" opacity="0">
           <g clip-path="url(#h-xclip)">
@@ -237,7 +238,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     padding-bottom: 16px; border-bottom: 1px solid var(--color-line);
   }
   .fidx {
-    grid-row: span 2; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 120px;
+    grid-row: span 2; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 120px;
     font-family: var(--font-mono); font-size: 13px; color: var(--color-muted); font-variant-numeric: tabular-nums;
   }
   .fidx #fnum { color: var(--color-accent); }
@@ -245,7 +246,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .steps i { display: block; width: 16px; height: 2px; background: var(--color-line); transition: background-color 0.3s var(--ease-site); }
   .steps i.on { background: var(--color-accent); }
   .fstate { font-family: var(--font-serif); font-weight: 400; font-size: clamp(28px, 2.6vw, 40px); line-height: 1.1; letter-spacing: -0.01em; }
-  .fdetail { font-size: 15px; line-height: 22px; color: var(--color-text2); min-height: 22px; }
+  .fdetail { font-size: 15px; line-height: 24px; color: var(--color-text2); min-height: 24px; }
   .hero-fig figcaption {
     display: flex; justify-content: space-between; gap: 24px; font-size: 13px; line-height: 20px; color: var(--color-muted);
     border-top: 1px solid var(--color-line); padding-top: 12px;
@@ -255,10 +256,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
   /* SVG */
   #w { width: 100%; height: calc(100svh - 64px - 260px); overflow: hidden; display: block; }
-  #w text { font-family: var(--font-mono); font-size: calc(12px * var(--k2, 1)); fill: var(--color-muted); }
-  #w text.big { font-family: var(--font-sans); font-size: calc(15px * var(--k2, 1)); fill: var(--color-ink); }
+  #w text { font-family: var(--font-mono); font-size: calc(12px * var(--k2, 1) * var(--tk, 1)); fill: var(--color-muted); }
+  #w text.big { font-family: var(--font-sans); font-size: calc(15px * var(--k2, 1) * var(--tk, 1)); fill: var(--color-ink); }
   /* Stop numbers sit just above their marker with a page-coloured halo, so the line never runs through them at any zoom */
-  #w text.num { font-size: calc(11px * var(--k2, 1)); fill: var(--color-ink); dominant-baseline: central; transform: translateY(calc(-22px * var(--k2, 1))); paint-order: stroke; stroke: var(--color-bg); stroke-width: calc(5px * var(--k2, 1)); stroke-linejoin: round; }
+  #w text.num { font-size: calc(11px * var(--k2, 1) * var(--tk, 1)); fill: var(--color-ink); dominant-baseline: central; transform: translateY(calc(-22px * var(--k2, 1) * var(--tk, 1))); paint-order: stroke; stroke: var(--color-bg); stroke-width: calc(5px * var(--k2, 1) * var(--tk, 1)); stroke-linejoin: round; }
   #w text.acctext { fill: var(--color-accent); }
   #w .ink { stroke: var(--color-ink); fill: none; stroke-width: 1.6; }
   #w .trail { stroke-width: 2.2; }
@@ -305,7 +306,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
     .fhead { grid-template-columns: 1fr; }
     .fidx { grid-row: auto; }
     .fdetail { min-height: 44px; }
-    #w { height: auto; aspect-ratio: 1.3 / 1; }
+    /* The figure renders at about a quarter scale on phones: lift chart text back to a readable size */
+    #w { height: auto; aspect-ratio: 1.3 / 1; --tk: 1.8; }
     .hero-fig figcaption { flex-direction: column; gap: 4px; }
   }
 

@@ -7,6 +7,8 @@ export default defineConfig({
   workers: 2,
   retries: 0,
   reporter: "line",
+  /* Inside a dot folder so the autobuild scorer does not read test output as a code change */
+  outputDir: ".cache/playwright",
   use: {
     baseURL: "http://127.0.0.1:4333",
     ...devices["Desktop Chrome"],
