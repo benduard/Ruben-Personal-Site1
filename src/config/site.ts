@@ -51,12 +51,16 @@ export const site = {
       status: "In progress",
       sections: [
         {
-          heading: "What it does",
-          body: "Lead generation and follow-up automations for local businesses: a website that books appointments, an instant text-back when someone gets in touch, and a review request afterward.",
+          heading: "What it is",
+          body: "A company I founded that does lead generation and follow-up automations for local businesses. The work is websites that book appointments, plus the messages that go out around them.",
         },
         {
-          heading: "How it is built",
-          body: "The company site is a static Astro site styled with Tailwind and animated with GSAP. Automations run on GoHighLevel.",
+          heading: "How it works",
+          body: "A visitor books an appointment on the website. Someone who gets in touch receives an instant text-back, and a review request goes out afterward. The automations run on GoHighLevel.",
+        },
+        {
+          heading: "Stack",
+          body: "The company site is a static Astro site styled with Tailwind and animated with GSAP. Automations are built on GoHighLevel.",
         },
       ],
     },
@@ -70,11 +74,15 @@ export const site = {
       sections: [
         {
           heading: "What it does",
-          body: "It collects local businesses from Google Maps, using either Apify or the Google Places API, then removes duplicates and filters out the ones that do not fit.",
+          body: "It collects local businesses from Google Maps, using either Apify or the Google Places API. It then filters out the ones that do not fit, removes duplicates and scores each one as hot, warm or cold. The scored leads are sent to a GoHighLevel webhook.",
         },
         {
-          heading: "Scoring and hand-off",
-          body: "Each business is scored hot, warm or cold. The scored leads are sent to a GoHighLevel webhook so follow-up can start there.",
+          heading: "Why it exists",
+          body: "It feeds the outreach for Northstar Client Acquisitions, so that follow-up can start in GoHighLevel without copying lists by hand.",
+        },
+        {
+          heading: "Stack",
+          body: "Python, with Apify or the Google Places API as the data source and a GoHighLevel webhook as the destination.",
         },
       ],
     },
@@ -88,11 +96,15 @@ export const site = {
       sections: [
         {
           heading: "What it does",
-          body: "It downloads daily prices with yfinance and compares two strategies, a moving-average crossover and a walk-forward model, against a buy-and-hold baseline.",
+          body: "It downloads daily prices with yfinance and compares two strategies, a moving-average crossover and a walk-forward machine learning model, against a buy-and-hold baseline.",
         },
         {
-          heading: "Scope",
-          body: "It is a way to learn how backtests are built and where they go wrong. There is no live trading.",
+          heading: "What it is not",
+          body: "It is not a trading system. There is no live trading. It is a learning project about how backtests are built and where they go wrong.",
+        },
+        {
+          heading: "Stack",
+          body: "Python, pandas, scikit-learn, vectorbt and pytest, with prices from yfinance.",
         },
       ],
     },
@@ -102,15 +114,19 @@ export const site = {
       abstract:
         "I am experimenting with an open-source tool that turns long videos into captioned vertical clips, running it and studying how it works.",
       stack: ["FastAPI", "faster-whisper", "mediapipe"],
-      status: "Experimenting",
+      status: "Experiment",
       sections: [
         {
-          heading: "What I am doing",
-          body: "Running the open-source tool locally and reading how it transcribes video, finds the speaker and cuts captioned vertical clips.",
+          heading: "What it is",
+          body: "An open-source tool that turns long videos into captioned vertical clips. It is not my own tool.",
         },
         {
-          heading: "Why",
-          body: "To learn how a video pipeline fits together: transcription, face tracking and a web API.",
+          heading: "What I am doing with it",
+          body: "Experimenting. I run it and study how it picks clips, reframes them and adds captions, to learn how a video pipeline fits together.",
+        },
+        {
+          heading: "Stack",
+          body: "The tool uses FastAPI for its web API, faster-whisper for transcription and mediapipe for face tracking.",
         },
       ],
     },

@@ -1,4 +1,10 @@
 @import "tailwindcss";
+/* Only scan the site source: tests and design notes mention banned class names on purpose */
+@source not "../../tests";
+@source not "../../design";
+@source not "../../.autobuild";
+@source not "../../test-results";
+@source not "../../playwright-report";
 
 @theme {
   --color-bg: #141415;

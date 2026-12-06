@@ -1,0 +1,113 @@
+---
+import { site } from "../config/site";
+
+const live = site.formLive;
+const input =
+  "block min-h-11 w-full rounded-lg border border-line bg-raised px-3 py-2 text-[16px] leading-6 text-ink placeholder:text-muted focus:outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent aria-[invalid=true]:border-accent";
+const label = "mb-2 block text-[15px] font-medium text-ink";
+const error = "mt-2 text-[14px] leading-5 text-accent";
+const options = [
+  ["project-collaboration", "Project collaboration"],
+  ["hiring-inquiry", "Hiring inquiry"],
+  ["ai-solutions", "AI business consulting"],
+  ["just-saying-hi", "Just saying hi"],
+  ["other", "Other"],
+];
+---
+<form
+  name="contact"
+  method="POST"
+  data-netlify="true"
+  netlify-honeypot="bot-field"
+  action="/contact?sent=1"
+  data-live={live ? "true" : "false"}
+  novalidate
+  class="grid gap-6"
+>
+  <input type="hidden" name="form-name" value="contact" />
+
+  <div aria-hidden="true" class="absolute -left-[9999px] h-px w-px overflow-hidden">
+    <label>Leave this empty <input type="text" name="bot-field" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <div>
+    <label class={label} for="cf-name">Name</label>
+    <input class={input} id="cf-name" name="name" type="text" required minlength="2" autocomplete="name" data-field
+      aria-describedby="cf-name-error" data-msg-required="Enter your name (at least 2 characters)" />
+    <p class={error} id="cf-name-error" hidden></p>
+  </div>
+
+  <div>
+    <label class={label} for="cf-email">Email</label>
+    <input class={input} id="cf-email" name="email" type="email" required autocomplete="email" data-field
+      aria-describedby="cf-email-error" data-msg-required="Enter your email address" data-msg-type="Enter a valid email address, like name@example.com" />
+    <p class={error} id="cf-email-error" hidden></p>
+  </div>
+
+  <div>
+    <label class={label} for="cf-phone">Phone number (optional)</label>
+    <input class={input} id="cf-phone" name="phone" type="tel" autocomplete="tel" data-field aria-describedby="cf-phone-error" />
+    <p class={error} id="cf-phone-error" hidden></p>
+  </div>
+
+  <div>
+    <label class={label} for="cf-inquiry">What can I help you with?</label>
+    <select class={input} id="cf-inquiry" name="inquiryType" required data-field aria-describedby="cf-inquiry-error"
+      data-msg-required="Choose what you would like to talk about">
+      <option value="" disabled selected>Select an option</option>
+      {options.map(([value, text]) => <option value={value}>{text}</option>)}
+    </select>
+    <p class={error} id="cf-inquiry-error" hidden></p>
+  </div>
+
+  <div>
+    <label class={label} for="cf-message">Tell me a bit more</label>
+    <textarea class={`${input} min-h-36 resize-y`} id="cf-message" name="message" rows="5" required minlength="10" data-field
+      aria-describedby="cf-message-error" data-msg-required="Write a short message (at least 10 characters)"></textarea>
+    <p class={error} id="cf-message-error" hidden></p>
+  </div>
+
+  <div>
+    <div class="flex min-h-11 items-start gap-1">
+      <span class="relative -ml-3 block size-11 shrink-0">
+        <input id="cf-consent" name="smsConsent" type="checkbox" required data-field aria-describedby="cf-consent-error"
+          data-msg-required="Tick the box to agree before sending" class="peer absolute inset-0 m-0 size-11 cursor-pointer opacity-0" />
+        <span aria-hidden="true" class="pointer-events-none absolute left-3 top-3 grid size-5 place-items-center rounded border border-text2 bg-raised peer-checked:border-ink peer-checked:bg-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg peer-aria-[invalid=true]:border-accent [&>svg]:hidden peer-checked:[&>svg]:block">
+          <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="#141415" stroke-width="2"><path d="M2.5 6.5 5 9l4.5-6" /></svg>
+        </span>
+      </span>
+      <label for="cf-consent" class="block py-2.5 text-[15px] leading-6 text-text2">
+        I agree to receive SMS messages related to my inquiry and services. Message and data rates may apply. See the{" "}
+        <a class="-my-3 inline-block py-3 text-ink underline underline-offset-4" href="/privacy-policy#sms-terms">SMS terms</a>{" "}and{" "}
+        <a class="-my-3 inline-block py-3 text-ink underline underline-offset-4" href="/privacy-policy">privacy policy</a>.
+      </label>
+    </div>
+    <p class={error} id="cf-consent-error" hidden></p>
+  </div>
+
+  {!live && (
+    <noscript>
+      <p role="status" class="rounded-lg border border-line bg-card px-4 py-3 text-[15px] leading-6 text-text2">
+        This form is not connected yet, so nothing was sent. Email me at{" "}
+        <a class="text-ink underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a> instead.
+      </p>
+    </noscript>
+  )}
+  {!live && (
+    <p role="status" data-offline-note hidden class="rounded-lg border border-line bg-card px-4 py-3 text-[15px] leading-6 text-text2">
+      This form is not connected yet, so nothing was sent. Email me at{" "}
+      <a class="font-mono text-ink underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a> instead.
+    </p>
+  )}
+
+  <div>
+    <button type="submit" disabled={!live}
+      class="inline-flex min-h-11 items-center justify-center rounded-lg bg-ink px-6 text-[15px] font-medium text-bg transition-opacity duration-200 ease-site hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+      Send message
+    </button>
+  </div>
+</form>
+
+<script>
+  import "../scripts/contact-form.ts";
+</script>
