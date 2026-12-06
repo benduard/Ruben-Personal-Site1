@@ -1,0 +1,436 @@
+---
+/**
+ * Everything under the hero, laid out as one working paper that the hero's line runs through.
+ * Columns: rail (tape entries) | band (figures; the spine passes through each one's key point) | notes.
+ * Geometry is worked out here at build time; src/scripts/spine.ts only draws it.
+ * Every fact comes from site.ts. Unknown dates and story pieces render as dashed [ ] placeholders.
+ */
+import { site } from "../../config/site";
+
+const { education, company, whatIDo, lookingFor, projects, socials, story } = site;
+const proj = Object.fromEntries(projects.map((p) => [p.slug, p]));
+const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs.join(""));
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/* Placeholder prompts, shown while a story value is null */
+const ASK = {
+  date: "[date]",
+  whyEconomics: "[Why economics, in your own words: a moment, a class, a person]",
+  learningAI: "[What you are learning in AI right now, and how you use it]",
+  whyNorthstar: "[Why you started Northstar: the problem you saw]",
+  gotWrong: "[Something you got wrong and what it taught you]",
+};
+
+/* Backtester figure: a deterministic random walk scaled into the plot, plus a 5-day average
+   and a straight buy-and-hold line. An illustrative shape, never a result. */
+function candles() {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  let p = 100;
+  const walk: [number, number][] = [];
+  for (let i = 0; i < 22; i++) { const o = p; p = p + (rnd() - 0.38) * 14; walk.push([o, p]); }
+  const flat = walk.flat(), mn = Math.min(...flat), mx = Math.max(...flat);
+  const Y = (v: number) => 176 - ((v - mn) / (mx - mn)) * 136;
+  const bars = walk.map(([o, c], i) => {
+    const x = 12 + i * 13;
+    const oy = Y(o), cy = Y(c);
+    const hi = Math.min(oy, cy) - 3 - rnd() * 6, lo = Math.max(oy, cy) + 3 + rnd() * 6;
+    return { x, wick: `M${x} ${hi.toFixed(1)} V${lo.toFixed(1)}`, y: Math.min(oy, cy), h: Math.max(2, Math.abs(cy - oy)), up: cy < oy, c: cy };
+  });
+  const sm = bars.map((_, i) => { const w = bars.slice(Math.max(0, i - 4), i + 1); return w.reduce((a, b) => a + b.c, 0) / w.length; });
+  const avg = "M" + bars.map((b, i) => `${b.x} ${sm[i].toFixed(1)}`).join(" L");
+  const first = bars[0], last = bars[bars.length - 1];
+  return { bars, avg, hold: `M${first.x} ${first.c.toFixed(1)} L${last.x} ${last.c.toFixed(1)}`, holdEnd: last };
+}
+const cd = candles();
+---
+<!-- Contents -->
+<section class="ch contents" id="contents" data-label="Contents" aria-labelledby="contents-title">
+  <div class="rail"><p class="tape"><b>Contents</b>Working paper, draft</p></div>
+  <div class="band"></div>
+  <div class="note">
+    <h2 id="contents-title" class="sr-only">Contents</h2>
+    <ol class="toc">
+      <li><span class="n" data-ticker>1</span><a href="#introduction">Introduction</a></li>
+      <li><span class="n" data-ticker>2</span><a href="/projects/northstar">{company.name}</a></li>
+      <li><span class="n" data-ticker>3.1</span><a href="/projects/lead-scraper">{proj["lead-scraper"].title}</a></li>
+      <li><span class="n" data-ticker>3.2</span><a href="/projects/backtester">{proj.backtester.title}</a></li>
+      <li><span class="n" data-ticker>3.3</span><a href="/projects/openclips">{proj.openclips.title}</a></li>
+      <li><span class="n" data-ticker>4</span><a href="#limitations">Limitations</a></li>
+      <li><span class="n" data-ticker>5</span><a href="#future-work">Future work</a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 1.1 Economics -->
+<section class="ch" id="introduction" data-label="Economics" aria-labelledby="t-econ">
+  <div class="rail"><p class="tape"><b>{story.dates.enrolled ?? <span class="ph">{ASK.date}</span>}</b>Enrolled, {education.degree}</p></div>
+  <div class="band">
+    <figure class="fig cap-right" data-cap="right" style="--fl: 0px">
+      <div class="plot">
+        <svg viewBox="0 0 300 225" aria-hidden="true">
+          <path class="ax" pathLength="1" d="M28 12 V200 H292" />
+          <path class="s" pathLength="1" d="M40 38 C110 75 200 140 284 186" />
+          <path class="s" pathLength="1" d="M40 186 C110 150 200 85 284 38" style="--fd:200ms" />
+          <path class="s2" d="M28 112 H159 M159 112 V200" />
+          <text x="6" y="116">P*</text><text x="132" y="216">Q*</text>
+          <text x="288" y="196">D</text><text x="288" y="34">S</text>
+          <circle class="dot" cx="159" cy="112" r="4" />
+        </svg>
+        <i class="pt" style="left: 53%; top: 49.8%"></i>
+      </div>
+      <figcaption><b>Figure 2.</b> Two curves and the point where they meet. Source: own work</figcaption>
+    </figure>
+  </div>
+  <div class="note">
+    <p class="num" data-ticker>1.1</p>
+    <h2 id="t-econ">Learning how markets decide</h2>
+    <p>I study <strong>economics at {education.school}</strong> and graduate in <strong>{education.graduation}</strong>.<sup class="fnref">1</sup></p>
+    <p class="fn"><span class="fnn">1</span>{story.notes.whyEconomics ?? <span class="ph">{ASK.whyEconomics}</span>}</p>
+  </div>
+  <i class="pt-m"></i>
+</section>
+
+<!-- 1.2 AI -->
+<section class="ch" id="models" data-label="AI for Business" aria-labelledby="t-ai">
+  <div class="rail"><p class="tape"><b>{story.dates.minor ?? <span class="ph">{ASK.date}</span>}</b>Minor, {education.minor}</p></div>
+  <div class="band">
+    <figure class="fig cap-left" data-cap="left" style="--fl: 40px">
+      <figcaption><b>Figure 3.</b> A model grows out of the equilibrium point. Source: own work</figcaption>
+      <div class="plot">
+        <svg viewBox="0 0 300 225" aria-hidden="true">
+          <path class="s" pathLength="1" d="M150 112 L62 52 M150 112 L52 150 M150 112 L122 198 M150 112 L226 36 M150 112 L264 122 M150 112 L208 194 M62 52 L226 36 M52 150 L122 198 M264 122 L208 194" />
+          <circle class="dot" cx="62" cy="52" r="4" /><circle class="dot" cx="52" cy="150" r="4" /><circle class="dot" cx="122" cy="198" r="4" />
+          <circle class="dot" cx="226" cy="36" r="4" /><circle class="dot" cx="264" cy="122" r="4" /><circle class="dot" cx="208" cy="194" r="4" />
+          <circle class="hot" cx="150" cy="112" r="5" />
+        </svg>
+        <i class="pt" style="left: 50%; top: 49.8%"></i>
+      </div>
+    </figure>
+  </div>
+  <div class="note">
+    <p class="num" data-ticker>1.2</p>
+    <h2 id="t-ai">Putting models to work</h2>
+    <p>My minor is <strong>{education.minor}</strong>.<sup class="fnref">2</sup></p>
+    <p class="fn"><span class="fnn">2</span>{story.notes.learningAI ?? <span class="ph">{ASK.learningAI}</span>}</p>
+  </div>
+  <i class="pt-m"></i>
+</section>
+
+<!-- 2 Method: Northstar, where the line turns into a lead flow -->
+<section class="ch" id="method" data-label="Northstar" aria-labelledby="t-method">
+  <div class="rail"><p class="tape"><b>{story.dates.founded ?? <span class="ph">{ASK.date}</span>}</b>Founded {company.name}</p></div>
+  <div class="band">
+    <figure class="fig cap-right" data-cap="right" style="--fl: 80px">
+      <div class="plot">
+        <svg viewBox="0 0 300 225" aria-hidden="true">
+          <path class="s" pathLength="1" d="M12 48 C62 48 74 112 112 112 M12 112 H112 M12 176 C62 176 74 112 112 112" />
+          <path class="a" pathLength="1" d="M112 112 H180" style="--fd:300ms" />
+          <path class="s" pathLength="1" d="M180 112 C204 112 208 64 236 64 M180 112 H236 M180 112 C204 112 208 160 236 160" style="--fd:500ms" />
+          <text x="12" y="38">Maps</text><text x="12" y="102">Forms</text><text x="12" y="198">Referrals</text>
+          <circle class="hot" cx="112" cy="112" r="5" />
+          <text class="k" x="60" y="140">Capture</text>
+          <circle class="dot" cx="180" cy="112" r="4" /><text x="166" y="96">Score</text>
+          <circle class="hot" cx="242" cy="64" r="4" /><text x="252" y="68">hot</text>
+          <circle class="warm" cx="242" cy="112" r="4" /><text x="252" y="116">warm</text>
+          <circle class="cold" cx="242" cy="160" r="4" /><text x="252" y="164">cold</text>
+        </svg>
+        <i class="pt" style="left: 37.33%; top: 49.8%"></i>
+      </div>
+      <figcaption><b>Figure 4.</b> Where the line turns into a lead flow: captured, scored, then a text-back, a booking and a review request. Labels illustrative. Source: own work</figcaption>
+    </figure>
+  </div>
+  <div class="note">
+    <p class="num" data-ticker>2</p>
+    <h2 id="t-method">Building a company on it</h2>
+    <p>I founded <strong>{company.name}</strong>, which makes {lower(company.summary)}<sup class="fnref">3</sup></p>
+    <ol class="items">
+      {whatIDo.map((it, i) => (
+        <li><span class="n" data-ticker>{`2.${i + 1}`}</span><span><b>{it.title}.</b> {it.text}</span></li>
+      ))}
+    </ol>
+    <p class="fn"><span class="fnn">3</span>{story.notes.whyNorthstar ?? <span class="ph">{ASK.whyNorthstar}</span>}</p>
+    <a class="more" href="/projects/northstar" data-cursor="Open">Read the note</a>
+  </div>
+  <i class="pt-m"></i>
+</section>
+
+<!-- 3.1 Lead scraper -->
+<section class="ch" id="projects" data-label="Lead scraper" aria-labelledby="t-apps">
+  <div class="rail"><p class="tape"><b>{story.dates.leadScraper ?? <span class="ph">{ASK.date}</span>}</b>{proj["lead-scraper"].status}</p></div>
+  <div class="band">
+    <figure class="fig cap-left" data-cap="left" style="--fl: 90px">
+      <figcaption><b>Figure 5.</b> Businesses on a map, scored hot, warm or cold. Positions illustrative. Source: own work</figcaption>
+      <div class="plot">
+        <svg viewBox="0 0 300 200" aria-hidden="true">
+          <path class="ax" pathLength="1" d="M0 40 H300 M0 100 H300 M0 160 H300 M56 0 V200 M150 0 V200 M244 0 V200" />
+          <circle class="hot" cx="112" cy="100" r="5" /><circle class="warm" cx="66" cy="60" r="4" /><circle class="cold" cx="196" cy="50" r="4" />
+          <circle class="hot" cx="226" cy="140" r="4" /><circle class="warm" cx="38" cy="150" r="4" /><circle class="cold" cx="170" cy="176" r="4" />
+          <circle class="warm" cx="272" cy="88" r="4" /><circle class="cold" cx="92" cy="24" r="4" />
+        </svg>
+        <i class="pt" style="left: 37.33%; top: 50%"></i>
+      </div>
+    </figure>
+  </div>
+  <div class="note">
+    <p class="num" data-ticker>3</p>
+    <h2 id="t-apps">Applications</h2>
+    <p class="num sub" data-ticker>3.1</p>
+    <h3>{proj["lead-scraper"].title}</h3>
+    <p>{proj["lead-scraper"].abstract}</p>
+    <a class="more" href="/projects/lead-scraper" data-cursor="Open">Read the note</a>
+  </div>
+  <i class="pt-m"></i>
+</section>
+
+<!-- 3.2 Backtester: the one place the trading look goes further -->
+<section class="ch" id="backtester-note" data-label="Backtester" aria-labelledby="t-bt">
+  <div class="rail"><p class="tape"><b>{story.dates.backtester ?? <span class="ph">{ASK.date}</span>}</b>{proj.backtester.status}</p></div>
+  <div class="band">
+    <figure class="fig cap-right" data-cap="right" style="--fl: 90px">
+      <div class="plot">
+        <svg viewBox="0 0 300 200" aria-hidden="true">
+          <path class="ax" pathLength="1" d="M0 192 H300" />
+          {cd.bars.map((b) => (
+            <>
+              <path class="ax" pathLength="1" d={b.wick} />
+              <rect class={b.up ? "up" : "dn"} x={b.x - 4} y={b.y.toFixed(1)} width="8" height={b.h.toFixed(1)} />
+            </>
+          ))}
+          <path class="a" pathLength="1" d={cd.avg} style="--fd:500ms" />
+          <path class="s2" d={cd.hold} />
+          <text x={cd.holdEnd.x - 74} y={(cd.holdEnd.c + 22).toFixed(1)}>buy-and-hold</text>
+        </svg>
+        <i class="pt" style="left: 50%; top: 50%"></i>
+      </div>
+      <figcaption><b>Figure 6.</b> Illustrative shape, not a result: daily prices, a moving average and buy-and-hold, as the backtester compares them. Source: own work</figcaption>
+    </figure>
+  </div>
+  <div class="note">
+    <p class="num" data-ticker>3.2</p>
+    <h3 id="t-bt">{proj.backtester.title}</h3>
+    <p>{proj.backtester.abstract}</p>
+    <a class="more" href="/projects/backtester" data-cursor="Open">Read the note</a>
+  </div>
+  <i class="pt-m"></i>
+</section>
+
+<!-- 3.3 OpenClips -->
+<section class="ch" id="openclips-note" data-label="OpenClips" aria-labelledby="t-oc">
+  <div class="rail"><p class="tape"><b>{story.dates.openclips ?? <span class="ph">{ASK.date}</span>}</b>{proj.openclips.status}</p></div>
+  <div class="band">
+    <figure class="fig cap-left" data-cap="left" style="--fl: 90px">
+      <figcaption><b>Figure 7.</b> One long video becomes captioned vertical clips. Source: own work</figcaption>
+      <div class="plot">
+        <svg viewBox="0 0 300 200" aria-hidden="true">
+          <path class="s" pathLength="1" d="M0 26 H300 M0 76 H300" />
+          {[8, 58, 108, 158, 208, 258].map((x) => <rect x={x} y="34" width="40" height="34" class="frame" />)}
+          <path class="s" pathLength="1" d="M128 76 C128 96 56 96 56 110 M150 76 V110 M172 76 C172 96 244 96 244 110" style="--fd:300ms" />
+          <rect x="36" y="110" width="40" height="72" rx="4" class="clip" />
+          <rect x="130" y="110" width="40" height="72" rx="4" class="clip acc" />
+          <rect x="224" y="110" width="40" height="72" rx="4" class="clip" />
+          <rect x="42" y="164" width="28" height="4" class="bar" /><rect x="136" y="164" width="28" height="4" class="bar acc" /><rect x="230" y="164" width="28" height="4" class="bar" />
+        </svg>
+        <i class="pt" style="left: 50%; top: 38%"></i>
+      </div>
+    </figure>
+  </div>
+  <div class="note">
+    <p class="num" data-ticker>3.3</p>
+    <h3 id="t-oc">{proj.openclips.title}</h3>
+    <p>{proj.openclips.abstract}</p>
+    <a class="more" href="/projects/openclips" data-cursor="Open">Read the note</a>
+  </div>
+  <i class="pt-m"></i>
+</section>
+
+<!-- 4 Limitations -->
+<section class="ch" id="limitations" data-label="Limitations" aria-labelledby="t-lim">
+  <div class="rail"><p class="tape"><b>Today</b>Being honest about it</p></div>
+  <div class="band"></div>
+  <div class="note">
+    <p class="num" data-ticker>4</p>
+    <h2 id="t-lim">Limitations</h2>
+    <ol class="items">
+      <li><span class="n" data-ticker>4.1</span><span>{proj.backtester.sections[1].body}</span></li>
+      <li><span class="n" data-ticker>4.2</span><span>{proj.openclips.sections[0].body}</span></li>
+      <li><span class="n" data-ticker>4.3</span><span>{story.notes.gotWrong ?? <span class="ph">{ASK.gotWrong}</span>}</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 5 Future work: the forecast spread, one path per field -->
+<section class="ch" id="future-work" data-label="Next" aria-labelledby="t-next">
+  <div class="rail"><p class="tape"><b data-ticker>{education.graduation}</b>Graduating</p></div>
+  <div class="band">
+    <figure class="fig cap-below" data-cap="below" style="--fl: 250px">
+      <div class="plot">
+        <svg viewBox="0 0 300 225" aria-hidden="true">
+          <path class="s2" d="M18 28 C84 28 140 36 186 28 M18 28 C84 56 140 84 186 90 M18 28 C84 74 140 140 186 152 M18 28 C76 94 128 188 186 214" />
+          <circle class="hot" cx="18" cy="28" r="5" />
+          {lookingFor.map((f, i) => <text x="194" y={32 + i * 62}>{f}</text>)}
+        </svg>
+        <i class="pt" style="left: 6%; top: 12.44%"></i>
+      </div>
+      <figcaption><b>Figure 8.</b> Forecast: one path for each field I am looking at. Source: own work</figcaption>
+    </figure>
+  </div>
+  <div class="note">
+    <p class="num" data-ticker>5</p>
+    <h2 id="t-next">Future work</h2>
+    <p>I am looking for internships in <strong>{list(lookingFor)}</strong>. I graduate in {education.graduation}.</p>
+
+    <h3 class="sub-h">Correspondence</h3>
+    <p>Recruiting for an internship, or need a lead system built? Write to me.</p>
+    <div class="actions">
+      <a class="btn-ink" href="/contact">Get in touch</a>
+      <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
+
+    <h3 class="sub-h">References</h3>
+    <ul class="refs">
+      {socials.map((s) => (
+        <li>Valderrama, R. {s.label}. <a href={s.url} target="_blank" rel="noopener noreferrer">{s.url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "")}</a></li>
+      ))}
+    </ul>
+  </div>
+  <i class="pt-m"></i>
+</section>
+
+<style is:global>
+  /* ---------- The paper: rail | chart band | notes ---------- */
+  #paper { position: relative; }
+  #spine { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 1; }
+  #spine .sp-ghost { fill: none; stroke: rgba(237, 237, 237, 0.14); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0; transition: opacity 0.6s var(--ease-site); }
+  #spine.released .sp-ghost { opacity: 1; }
+  #spine .sp-ink { fill: none; stroke: var(--color-ink); stroke-width: 1.75; stroke-linecap: round; }
+  #spine .sp-stop { fill: var(--color-bg); stroke: var(--color-muted); stroke-width: 1; transition: stroke 0.4s var(--ease-site); }
+  #spine .sp-stop.hit { stroke: var(--color-ink); }
+  #spine .sp-head { fill: var(--color-accent); stroke: var(--color-bg); stroke-width: 3; transition: opacity 0.3s var(--ease-site); }
+  #spine .sp-head.idle { opacity: 0; }
+
+  #paper .ch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr) minmax(0, 500px);
+    column-gap: 48px;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 120px 48px;
+    border-top: 1px solid var(--color-line);
+  }
+  #paper .ch.contents { border-top: 0; padding-top: 360px; padding-bottom: 40px; }
+  #paper .rail { position: relative; z-index: 2; padding-top: 4px; }
+  #paper .band { position: relative; min-height: 240px; }
+  #paper .note { position: relative; z-index: 2; }
+
+  /* Tape entries */
+  #paper .tape { margin: 0; font: 400 13px/1.5 var(--font-mono); color: var(--color-muted); }
+  #paper .tape b { display: block; font-weight: 400; color: var(--color-ink); }
+  #paper .ph {
+    color: var(--color-accent);
+    border: 1px dashed rgba(204, 100, 116, 0.5);
+    border-radius: 3px;
+    padding: 0 4px;
+    font: 400 12px/1.7 var(--font-mono);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Notes, written like a paper */
+  #paper .num { margin: 0 0 8px; font: 400 15px/1.2 var(--font-mono); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  #paper .num.sub { margin-top: 28px; }
+  #paper .note h2 { margin: 0; font: 400 44px/1.08 var(--font-serif); color: var(--color-ink); }
+  #paper .note h3 { margin: 0; font: 500 20px/1.3 var(--font-sans); color: var(--color-ink); }
+  #paper .note h3.sub-h { margin-top: 44px; font: 400 15px/1.2 var(--font-mono); color: var(--color-muted); }
+  #paper .note p { margin: 18px 0 0; font-size: 17px; line-height: 1.7; color: var(--color-text2); max-width: 56ch; }
+  #paper .note p.num { margin: 0 0 8px; font-size: 15px; line-height: 1.2; color: var(--color-muted); }
+  #paper .note p.num.sub { margin-top: 32px; }
+  #paper .note strong { color: var(--color-ink); font-weight: 500; }
+  #paper .fnref { font: 400 11px/0 var(--font-mono); color: var(--color-accent); margin-left: 2px; }
+  #paper .note p.fn { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--color-line); font-size: 13px; line-height: 1.6; color: var(--color-muted); }
+  #paper .fnn { font-family: var(--font-mono); color: var(--color-accent); margin-right: 8px; }
+  #paper ol.items, #paper ol.toc, #paper ul.refs { margin: 18px 0 0; padding: 0; list-style: none; }
+  #paper ol.items > li, #paper ol.toc > li {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr);
+    padding: 12px 0; border-top: 1px dashed rgba(237, 237, 237, 0.14);
+    font-size: 15px; line-height: 1.6; color: var(--color-text2);
+  }
+  #paper ol.toc > li { padding: 0; align-items: center; }
+  #paper ol.toc a { display: flex; align-items: center; min-height: 44px; color: var(--color-ink); text-decoration: none; font-size: 16px; }
+  #paper ol.toc a:hover { color: var(--color-accent); }
+  #paper .n { font: 400 13px/1.7 var(--font-mono); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  #paper ol.items b { color: var(--color-ink); font-weight: 500; }
+  #paper .more {
+    display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px;
+    font-size: 15px; color: var(--color-ink); text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) left 78% / 0 1px no-repeat;
+    transition: background-size 0.5s var(--ease-site);
+  }
+  #paper .more:hover, #paper .more:focus-visible { background-size: 100% 1px; }
+  #paper .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin-top: 22px; }
+  #paper .btn-ink { display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 8px; background: var(--color-ink); color: var(--color-bg); font-size: 15px; font-weight: 500; text-decoration: none; transition: background-color 0.15s var(--ease-site); }
+  #paper .btn-ink:hover { background: #fff; }
+  #paper .mail { display: inline-flex; align-items: center; min-height: 44px; font: 400 15px var(--font-mono); color: var(--color-text2); text-decoration: underline; text-decoration-color: var(--color-line); text-underline-offset: 4px; }
+  #paper .mail:hover { color: var(--color-ink); }
+  #paper ul.refs > li { padding: 4px 0; border-top: 1px dashed rgba(237, 237, 237, 0.14); font-size: 15px; color: var(--color-text2); }
+  #paper ul.refs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink); text-underline-offset: 4px; }
+
+  /* Figures sit in the band; the caption goes beside the plot on the side the line never visits */
+  #paper .fig { position: relative; margin: 0 0 0 var(--fl, 0px); display: grid; gap: 20px; align-items: start; width: fit-content; }
+  #paper .fig.cap-right { grid-template-columns: 300px 170px; }
+  #paper .fig.cap-left { grid-template-columns: 170px 300px; }
+  #paper .fig.cap-below { grid-template-columns: 300px; }
+  #paper .plot { position: relative; }
+  #paper .plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+  #paper .fig figcaption { position: relative; z-index: 2; font-size: 12px; line-height: 1.55; color: var(--color-muted); }
+  #paper .fig.cap-left figcaption { text-align: right; }
+  #paper .fig figcaption b { font-weight: 500; color: var(--color-text2); }
+  #paper .pt { position: absolute; width: 1px; height: 1px; }
+  #paper .pt-m { display: none; }
+  #paper .fig .s { fill: none; stroke: var(--color-text2); stroke-width: 1.25; }
+  #paper .fig .s2 { fill: none; stroke: rgba(237, 237, 237, 0.2); stroke-width: 1; stroke-dasharray: 3 4; }
+  #paper .fig .a { fill: none; stroke: var(--color-accent); stroke-width: 1.5; }
+  #paper .fig .ax { fill: none; stroke: rgba(237, 237, 237, 0.16); stroke-width: 1; }
+  #paper .fig text { font: 400 11px var(--font-mono); fill: var(--color-muted); }
+  #paper .fig text.k { fill: var(--color-ink); }
+  #paper .fig .dot { fill: var(--color-bg); stroke: var(--color-text2); stroke-width: 1.25; }
+  #paper .fig .hot { fill: var(--color-accent); }
+  #paper .fig .warm { fill: var(--color-bg); stroke: var(--color-accent); stroke-width: 1.25; }
+  #paper .fig .cold { fill: var(--color-bg); stroke: var(--color-muted); stroke-width: 1.25; }
+  #paper .fig .up { fill: var(--color-text2); }
+  #paper .fig .dn { fill: var(--color-bg); stroke: var(--color-text2); stroke-width: 1; }
+  #paper .fig .frame { fill: none; stroke: rgba(237, 237, 237, 0.16); }
+  #paper .fig .clip { fill: none; stroke: var(--color-text2); }
+  #paper .fig .clip.acc { stroke: var(--color-accent); }
+  #paper .fig .bar { fill: var(--color-muted); }
+  #paper .fig .bar.acc { fill: var(--color-accent); }
+
+  /* Figures draw when the spine reaches their section (html.spine is set by spine.ts itself) */
+  html.spine #paper .fig :is(.s, .a, .ax) { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s var(--ease-site) var(--fd, 0ms); }
+  html.spine #paper .fig svg :is(text, circle, rect, .s2) { opacity: 0; transition: opacity 0.7s var(--ease-site) var(--fd, 300ms); }
+  html.spine #paper .ch.on .fig :is(.s, .a, .ax) { stroke-dashoffset: 0; }
+  html.spine #paper .ch.on .fig svg :is(text, circle, rect, .s2) { opacity: 1; }
+
+  /* Cursor guide back to the spine, with the section readout */
+  .sp-guide, .sp-readout { position: fixed; left: 0; top: 0; z-index: 99; pointer-events: none; opacity: 0; transition: opacity 0.25s var(--ease-site); }
+  html.sp-guide-on .sp-guide, html.sp-guide-on .sp-readout { opacity: 1; }
+  .sp-guide { height: 0; border-top: 1px dashed rgba(237, 237, 237, 0.24); }
+  .sp-readout { font: 400 11px/1 var(--font-mono); color: var(--color-muted); white-space: nowrap; }
+
+  /* Phones and tablets: the line runs down the left gutter, everything stacks beside it */
+  @media (max-width: 63.99rem) {
+    #paper .ch { grid-template-columns: 28px minmax(0, 1fr); column-gap: 16px; padding: 72px 20px; }
+    #paper .ch.contents { padding-top: 140px; }
+    #paper .rail, #paper .band, #paper .note { grid-column: 2; }
+    #paper .rail { order: 1; padding: 0 0 14px; }
+    #paper .note { order: 2; }
+    #paper .band { order: 3; min-height: 0; margin-top: 28px; }
+    #paper .band:empty { display: none; }
+    #paper .fig, #paper .fig.cap-right, #paper .fig.cap-left, #paper .fig.cap-below { margin-left: 0; width: 100%; max-width: 420px; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    #paper .fig.cap-left figcaption { order: 2; text-align: left; }
+    #paper .pt { display: none; }
+    #paper .pt-m { display: block; position: absolute; left: 26px; top: 76px; width: 1px; height: 1px; }
+    #paper .note h2 { font-size: 36px; }
+  }
+</style>

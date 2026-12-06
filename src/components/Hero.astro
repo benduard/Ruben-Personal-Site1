@@ -59,7 +59,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
         <p class="fdetail" id="fdetail">{STORY[last][1]}</p>
       </div>
 
-      <svg id="w" viewBox={FULL_VIEW.join(" ")} preserveAspectRatio="xMidYMid meet" aria-hidden="true" style={`--k:${k.toFixed(4)};--k2:${k2.toFixed(4)}`}>
+      <svg id="w" viewBox={FULL_VIEW.join(" ")} data-full={FULL_VIEW.join(" ")} data-end={`${g.end.x} ${g.end.y}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true" style={`--k:${k.toFixed(4)};--k2:${k2.toFixed(4)}`}>
         <defs>
           <clipPath id="h-reveal"><rect id="h-revealR" x="60" y="0" width={g.end.x - 60} height="960" /></clipPath>
           <clipPath id="h-xclip"><rect x="60" y="0" width="1540" height="960" /></clipPath>

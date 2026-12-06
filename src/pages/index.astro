@@ -1,10 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Hero from "../components/Hero.astro";
-import About from "../components/home/About.astro";
-import WhatIDo from "../components/home/WhatIDo.astro";
-import Projects from "../components/home/Projects.astro";
-import ContactCta from "../components/home/ContactCta.astro";
+import Paper from "../components/paper/Paper.astro";
 import { site } from "../config/site";
 const jsonLd = {
   "@context": "https://schema.org",
@@ -17,9 +14,11 @@ const jsonLd = {
 };
 ---
 <Base title="Ruben Valderrama" description={site.description} path="/" jsonLd={jsonLd}>
-  <Hero />
-  <About />
-  <WhatIDo />
-  <Projects />
-  <ContactCta />
+  <div id="paper">
+    <Hero />
+    <Paper />
+  </div>
+  <script>
+    import "../scripts/spine.ts";
+  </script>
 </Base>

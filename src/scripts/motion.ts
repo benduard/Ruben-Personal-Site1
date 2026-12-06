@@ -128,13 +128,13 @@ function setupReveals() {
 
   // Short leaf mono text rolls; long or nested text is left alone
   const tickers = Array.from(document.querySelectorAll<HTMLElement & { _final?: string }>(TICKER)).filter(
-    (el) => !inHero(el) && !el.closest("form") && el.children.length === 0 && (el.textContent ?? "").trim().length <= 32,
+    (el) => !inHero(el) && !el.closest("form, .ph") && el.children.length === 0 && (el.textContent ?? "").trim().length <= 32,
   );
   tickers.forEach((el) => (el._final = el.textContent ?? ""));
   const tickerSet = new Set<HTMLElement>(tickers);
 
   const streams = Array.from(document.querySelectorAll<HTMLElement & { _tokens?: HTMLElement[] }>(STREAM)).filter(
-    (el) => !inHero(el) && !el.closest("form") && !tickerSet.has(el) && !el.parentElement?.closest("[data-stream]"),
+    (el) => !inHero(el) && !el.closest("form, .sr-only") && !tickerSet.has(el) && !el.parentElement?.closest("[data-stream]"),
   );
   streams.forEach((el) => (el._tokens = tokenise(el)));
   html.classList.add("tokens");
@@ -205,3 +205,4 @@ function setupCursor() {
 setupReveals();
 setupCursor();
 html.dataset.motionReady = "1";
+export {};
