@@ -335,7 +335,7 @@ function run(gsap: GSAP, ScrollTrigger: unknown, mode: "on" | "lite") {
 export async function initHero(): Promise<void> {
   const html = document.documentElement;
   html.classList.add("hero-boot");
-  const reveal = () => html.classList.remove("hero-js");
+  const reveal = () => html.classList.remove("hero-js", "hero-on");
   if (!document.getElementById("hero") || !document.getElementById("w")) return reveal();
 
   const mode = heroMode();

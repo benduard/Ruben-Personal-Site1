@@ -5,7 +5,7 @@
  * reduced-motion visitors see). src/scripts/hero.ts rewinds and animates it.
  */
 import { site } from "../config/site";
-import { buildHeroGeometry, STORY, CHAPTER_NAMES, FULL_VIEW, camScale } from "../lib/hero-geometry";
+import { buildHeroGeometry, STORY, CHAPTER_NAMES, FULL_VIEW, camScale, GRAD_LABEL } from "../lib/hero-geometry";
 
 const g = buildHeroGeometry();
 const last = STORY.length - 1;
@@ -22,9 +22,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
     var d = document.documentElement;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     d.classList.add("hero-js");
+    /* The tall scroll track only exists when the desktop scrub will run */
+    if (window.matchMedia("(min-width: 64rem)").matches) d.classList.add("hero-on");
     setTimeout(function () {
       if (d.classList.contains("hero-boot")) return;
-      d.classList.remove("hero-js");
+      d.classList.remove("hero-js", "hero-on");
       d.setAttribute("data-hero-fallback", "1");
     }, 3000);
   })();
@@ -157,7 +159,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
         <g id="h-v5">
           <path id="h-fut" class="acc" style="stroke-dasharray:6 6" d="M1400 200 L1585 95" />
           <path id="h-band" class="accfill" opacity="0.14" d="M1400 200 L1585 45 L1585 150 Z" />
-          <g id="h-v5l"><text class="sl" opacity="0" x="1385" y="200" text-anchor="end">Graduating May 2027</text></g>
+          <g id="h-v5l"><text class="sl" opacity="0" x="1385" y="200" text-anchor="end">{GRAD_LABEL}</text></g>
         </g>
 
         <g id="h-stops">
@@ -286,7 +288,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
      the static 64px nav so the frame's top padding sits behind it; the
      frame lets clicks through to the nav. */
   @media (min-width: 64rem) {
-    .hero { height: 520svh; margin-top: calc(-1 * var(--nav-h)); }
+    .hero { margin-top: calc(-1 * var(--nav-h)); }
+    html.hero-on .hero { height: 520svh; }
     .hero-frame {
       position: sticky; top: 0; height: 100svh; max-width: 1600px; margin: 0 auto;
       padding: var(--nav-h) 48px 0; pointer-events: none;

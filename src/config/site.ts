@@ -28,6 +28,11 @@ export const site = {
       "Websites that book appointments, instant text-back and review requests, built on GoHighLevel for local businesses.",
   },
   lookingFor: ["finance", "AI strategy", "analytics", "consulting"],
+  whatIDo: [
+    { title: "Economics", text: "Studying economics at Texas A&M University, with a minor in AI for Business." },
+    { title: "Lead generation and follow-up automations", text: "Instant text-back and review requests on GoHighLevel for local businesses, through Northstar Client Acquisitions." },
+    { title: "Websites that book appointments", text: "Sites for local businesses where a visitor can book an appointment." },
+  ],
   email: "hello@rubenvalderrama.com",
   emailIsPlaceholder: true,
   formLive: false,
@@ -77,8 +82,8 @@ export const site = {
           body: "It collects local businesses from Google Maps, using either Apify or the Google Places API. It then filters out the ones that do not fit, removes duplicates and scores each one as hot, warm or cold. The scored leads are sent to a GoHighLevel webhook.",
         },
         {
-          heading: "Why it exists",
-          body: "It feeds the outreach for Northstar Client Acquisitions, so that follow-up can start in GoHighLevel without copying lists by hand.",
+          heading: "Where the leads go",
+          body: "Each scored lead is sent to a GoHighLevel webhook. GoHighLevel is also the platform the Northstar Client Acquisitions automations run on.",
         },
         {
           heading: "Stack",
@@ -122,11 +127,11 @@ export const site = {
         },
         {
           heading: "What I am doing with it",
-          body: "Experimenting. I run it and study how it picks clips, reframes them and adds captions, to learn how a video pipeline fits together.",
+          body: "Experimenting. I run it and study how it works, to learn how a video pipeline fits together.",
         },
         {
           heading: "Stack",
-          body: "The tool uses FastAPI for its web API, faster-whisper for transcription and mediapipe for face tracking.",
+          body: "The tool is built with FastAPI, faster-whisper and mediapipe.",
         },
       ],
     },

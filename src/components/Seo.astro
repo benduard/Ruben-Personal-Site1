@@ -8,7 +8,8 @@ interface Props {
   jsonLd?: object | object[];
 }
 const { title, description, path, noindex = false, jsonLd } = Astro.props;
-const canonical = new URL(path, site.url).href;
+/* Netlify serves each page at its folder URL, which is also what the sitemap lists */
+const canonical = new URL(path.endsWith("/") ? path : `${path}/`, site.url).href;
 ---
 <title>{title}</title>
 <meta name="description" content={description} />

@@ -1,9 +1,6 @@
 ---
-const items = [
-  { n: "2.1", title: "Economic analysis", text: "Reading markets, incentives and data to support a decision." },
-  { n: "2.2", title: "Automation and AI systems", text: "Lead capture, follow-up and scoring pipelines like the ones behind Northstar." },
-  { n: "2.3", title: "Websites that book calls", text: "Fast sites wired to a CRM, so a visit can turn into a booked call." },
-];
+import { site } from "../../config/site";
+const items = site.whatIDo.map((it, i) => ({ n: `2.${i + 1}`, ...it }));
 ---
 <section id="what-i-do" class="wrap pt-16 md:pt-28" aria-labelledby="what-title">
   <div class="flex items-baseline gap-4 border-b border-line pb-4">
