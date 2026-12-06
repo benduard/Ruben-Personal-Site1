@@ -255,7 +255,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
   #w { width: 100%; height: calc(100svh - 64px - 260px); overflow: hidden; display: block; }
   #w text { font-family: var(--font-mono); font-size: calc(12px * var(--k2, 1)); fill: var(--color-muted); }
   #w text.big { font-family: var(--font-sans); font-size: calc(15px * var(--k2, 1)); fill: var(--color-ink); }
-  #w text.num { font-size: calc(11px * var(--k2, 1)); fill: var(--color-ink); dominant-baseline: central; }
+  /* Stop numbers sit just above their marker with a page-coloured halo, so the line never runs through them at any zoom */
+  #w text.num { font-size: calc(11px * var(--k2, 1)); fill: var(--color-ink); dominant-baseline: central; transform: translateY(calc(-22px * var(--k2, 1))); paint-order: stroke; stroke: var(--color-bg); stroke-width: calc(5px * var(--k2, 1)); stroke-linejoin: round; }
   #w text.acctext { fill: var(--color-accent); }
   #w .ink { stroke: var(--color-ink); fill: none; stroke-width: 1.6; }
   #w .trail { stroke-width: 2.2; }
