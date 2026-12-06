@@ -43,6 +43,7 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
   let L = 0, drawn = 0, target = 0, releaseY = 0;
   let anchorL: { l: number; el: SVGCircleElement }[] = [];
   let secTops: { el: HTMLElement; y: number }[] = [];
+  let secBounds: { el: HTMLElement; top: number; bottom: number }[] = [];
 
   const rel = (r: DOMRect, base: DOMRect) => ({ x: r.left - base.left, y: r.top - base.top });
 
@@ -160,6 +161,7 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
       stops.append(c);
       return { l: lenAtY(p.y), el: c };
     });
+    secBounds = sections.map((el) => { const r = el.getBoundingClientRect(); return { el, top: r.top - base.top, bottom: r.bottom - base.top }; });
     secTops = sections.map((el) => ({ el, y: el.getBoundingClientRect().top - base.top + (isDesk ? 100 : 60) }));
 
     if (reduce) drawn = L;
@@ -237,9 +239,12 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
       const left = lx < e.clientX ? lx : e.clientX + 14;
       guide.style.transform = `translate3d(${left}px, ${e.clientY}px, 0)`;
       guide.style.width = `${w}px`;
-      const sec = sections.find((s) => { const r = s.getBoundingClientRect(); return e.clientY >= r.top && e.clientY < r.bottom; });
-      ro.textContent = sec?.dataset.label ?? "";
-      ro.style.transform = `translate3d(${lx + 10}px, ${e.clientY - 16}px, 0)`;
+      const sec = secBounds.find((b) => y >= b.top && y < b.bottom);
+      ro.textContent = sec?.el.dataset.label ?? "";
+      // keep the readout off figure drawings: put it on the pointer's side of the line
+      const overFig = !!t.closest?.(".fig");
+      ro.style.opacity = overFig ? "0" : "";
+      ro.style.transform = lx < e.clientX ? `translate3d(${lx + 10}px, ${e.clientY - 16}px, 0)` : `translate3d(${lx - 10 - ro.offsetWidth}px, ${e.clientY - 16}px, 0)`;
     }, { passive: true });
     document.addEventListener("mouseleave", () => { guideOn = false; html.classList.remove("sp-guide-on"); });
   }
@@ -252,7 +257,11 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
   let rt = 0;
   const rebuild = () => { clearTimeout(rt); rt = window.setTimeout(() => { build(); kick(); }, 120); };
   addEventListener("resize", rebuild);
-  new ResizeObserver(rebuild).observe(paper);
+  const ro2 = new ResizeObserver(rebuild);
+  ro2.observe(paper);
+  const fhead = hero.querySelector(".fhead");
+  if (fhead) ro2.observe(fhead);
+  ro2.observe(heroSvg);
   // the hero switches modes (and its track height) after it boots
   const heroState = () => ["hero-on", "hero-js", "hero-boot"].map((c) => html.classList.contains(c)).join();
   let hs = heroState();

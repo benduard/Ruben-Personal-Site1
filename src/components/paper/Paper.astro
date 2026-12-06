@@ -394,10 +394,10 @@ const cd = candles();
     #paper .band { grid-column: 1; grid-row: 1 / span 3; }
     #paper .note { grid-column: 2; grid-row: 2; }
     #paper .note-2 { grid-row: 3; }
-    #paper .fig { --fw: 456px; gap: 16px; }
-    #paper .fig.cap-right { grid-template-columns: minmax(0, 280px) minmax(110px, 160px); }
-    #paper .fig.cap-left { grid-template-columns: minmax(110px, 160px) minmax(0, 280px); }
-    #paper .fig.cap-below { --fw: 280px; grid-template-columns: minmax(0, 280px); }
+    #paper .fig { --pw: clamp(260px, 25vw, 340px); --fw: calc(var(--pw) + 216px); gap: 16px; }
+    #paper .fig.cap-right { grid-template-columns: minmax(0, var(--pw)) minmax(140px, 200px); }
+    #paper .fig.cap-left { grid-template-columns: minmax(140px, 200px) minmax(0, var(--pw)); }
+    #paper .fig.cap-below { --fw: var(--pw); grid-template-columns: minmax(0, var(--pw)); }
   }
   #paper .plot { position: relative; }
   #paper .plot svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -429,6 +429,9 @@ const cd = candles();
   html.spine #paper .fig svg :is(text, circle, rect, .s2) { opacity: 0; transition: opacity 0.7s var(--ease-site) var(--fd, 300ms); }
   html.spine #paper .ch.on .fig :is(.s, .a, .ax) { stroke-dashoffset: 0; }
   html.spine #paper .ch.on .fig svg :is(text, circle, rect, .s2) { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    html.spine #paper .fig :is(.s, .a, .ax), html.spine #paper .fig svg :is(text, circle, rect, .s2) { transition: none; stroke-dashoffset: 0; opacity: 1; }
+  }
 
   /* Cursor guide back to the spine, with the section readout */
   .sp-guide, .sp-readout { position: fixed; left: 0; top: 0; z-index: 99; pointer-events: none; opacity: 0; transition: opacity 0.25s var(--ease-site); }
