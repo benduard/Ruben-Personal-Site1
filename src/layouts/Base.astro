@@ -26,10 +26,10 @@ const { title, description, path, noindex, jsonLd } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <Seo {title} {description} {path} {noindex} {jsonLd} />
   </head>
-  <body>
+  <body class="flex min-h-svh flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-3 focus:text-bg">Skip to content</a>
     <Nav />
-    <main id="main"><slot /></main>
+    <main id="main" class="flex-1"><slot /></main>
     <Footer />
   </body>
 </html>
