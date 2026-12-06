@@ -1,0 +1,19 @@
+---
+import Base from "../../layouts/Base.astro";
+import { site } from "../../config/site";
+export function getStaticPaths() {
+  return site.projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+const { project } = Astro.props;
+---
+<Base title={`${project.title} | Ruben Valderrama`} description={project.abstract} path={`/projects/${project.slug}`}>
+  <article class="mx-auto max-w-3xl px-5 py-20 md:px-8">
+    <h1 class="font-serif text-5xl">{project.title}</h1>
+    <p class="mt-6 text-text2">{project.abstract}</p>
+    <p class="mt-4 font-mono text-sm text-muted">Stack: {project.stack.join(", ")}</p>
+    <p class="font-mono text-sm text-muted">Status: {project.status}</p>
+    {project.sections.map((s) => (
+      <section class="mt-8"><h2 class="font-serif text-2xl">{s.heading}</h2><p class="mt-2 text-text2">{s.body}</p></section>
+    ))}
+  </article>
+</Base>

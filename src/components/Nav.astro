@@ -1,0 +1,21 @@
+---
+import { site } from "../config/site";
+const link = "inline-flex min-h-11 items-center px-3 text-[15px] text-text2 transition-colors duration-200 ease-site hover:text-ink";
+const cta = "inline-flex h-11 items-center rounded-lg bg-ink px-4 text-[15px] font-medium text-bg";
+---
+<header class="border-b border-line">
+  <nav aria-label="Main" class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-8">
+    <a href="/" class="inline-flex min-h-11 items-center font-serif text-2xl text-ink">R. Valderrama</a>
+    <div class="hidden items-center gap-1 md:flex">
+      {site.nav.map((n) => <a href={n.href} class={link}>{n.label}</a>)}
+      <a href="/contact" class={`${cta} ml-3`}>Get in touch</a>
+    </div>
+    <details class="relative md:hidden">
+      <summary class="inline-flex h-11 min-w-11 cursor-pointer list-none items-center rounded-lg border border-line px-4 text-[15px] text-ink [&::-webkit-details-marker]:hidden">Menu</summary>
+      <div class="absolute right-0 top-12 z-50 flex w-56 flex-col rounded-lg border border-line bg-card p-2">
+        {site.nav.map((n) => <a href={n.href} class={link}>{n.label}</a>)}
+        <a href="/contact" class={`${cta} mt-2 justify-center`}>Get in touch</a>
+      </div>
+    </details>
+  </nav>
+</header>

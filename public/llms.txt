@@ -1,0 +1,21 @@
+# Ruben Valderrama
+
+> Economics student at Texas A&M University (B.S. Economics, May 2027, minor in AI for Business) and founder of Northstar Client Acquisitions. Looking for internships in finance, AI strategy, analytics and consulting.
+
+## Pages
+
+- [Home](https://rubenvalderrama.com/): about, what I do, projects
+- [Projects](https://rubenvalderrama.com/#projects): Northstar Client Acquisitions, GoHighLevel lead scraper, trading backtester, OpenClips experiments
+- [Writing](https://rubenvalderrama.com/blog): notes
+- [Contact](https://rubenvalderrama.com/contact): get in touch
+- [Privacy policy and SMS terms](https://rubenvalderrama.com/privacy-policy)
+
+## Company
+
+- [Northstar Client Acquisitions](https://northstarclientacquisitions.com): websites that book appointments, instant text-back and review requests, built on GoHighLevel for local businesses.
+
+## Elsewhere
+
+- [GitHub](https://github.com/benduard)
+- [LinkedIn](https://www.linkedin.com/in/ruben-valderrama-27b956328/)
+- [Instagram](https://www.instagram.com/rubsxen/)

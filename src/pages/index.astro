@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../config/site";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  url: site.url,
+  alumniOf: { "@type": "CollegeOrUniversity", name: site.education.school },
+  sameAs: site.socials.map((s) => s.url),
+  knowsAbout: ["Economics", "AI for Business", "automation"],
+};
+---
+<Base title="Ruben Valderrama" description={site.description} path="/" jsonLd={jsonLd}>
+  <section id="hero" class="mx-auto max-w-6xl px-5 py-24 md:px-8">
+    <h1 class="font-serif text-6xl text-ink">Ruben Valderrama</h1>
+    <p class="mt-4 max-w-xl text-text2">{site.description}</p>
+  </section>
+  <section id="projects" class="mx-auto max-w-6xl px-5 md:px-8">
+    <h2 class="font-serif text-3xl">Projects</h2>
+    <ol class="mt-4">
+      {site.projects.map((p, i) => (
+        <li><a class="inline-flex min-h-11 items-center" href={`/projects/${p.slug}`}>{String(i + 1).padStart(2, "0")} {p.title}</a></li>
+      ))}
+    </ol>
+  </section>
+</Base>
