@@ -44,7 +44,7 @@ function candles() {
 }
 const cd = candles();
 ---
-<!-- Contents -->
+{/* Contents */}
 <section class="ch contents" id="contents" data-label="Contents" aria-labelledby="contents-title">
   <div class="rail"><p class="tape"><b>Contents</b>Working paper, draft</p></div>
   <div class="band"></div>
@@ -62,7 +62,7 @@ const cd = candles();
   </div>
 </section>
 
-<!-- 1.1 Economics -->
+{/* 1.1 Economics */}
 <section class="ch" id="introduction" data-label="Economics" aria-labelledby="t-econ">
   <div class="rail"><p class="tape"><b>{story.dates.enrolled ?? <span class="ph">{ASK.date}</span>}</b>Enrolled, {education.degree}</p></div>
   <div class="band">
@@ -91,7 +91,7 @@ const cd = candles();
   <i class="pt-m"></i>
 </section>
 
-<!-- 1.2 AI -->
+{/* 1.2 AI */}
 <section class="ch" id="models" data-label="AI for Business" aria-labelledby="t-ai">
   <div class="rail"><p class="tape"><b>{story.dates.minor ?? <span class="ph">{ASK.date}</span>}</b>Minor, {education.minor}</p></div>
   <div class="band">
@@ -117,7 +117,7 @@ const cd = candles();
   <i class="pt-m"></i>
 </section>
 
-<!-- 2 Method: Northstar, where the line turns into a lead flow -->
+{/* 2 Method: Northstar, where the line turns into a lead flow */}
 <section class="ch" id="method" data-label="Northstar" aria-labelledby="t-method">
   <div class="rail"><p class="tape"><b>{story.dates.founded ?? <span class="ph">{ASK.date}</span>}</b>Founded {company.name}</p></div>
   <div class="band">
@@ -127,7 +127,7 @@ const cd = candles();
           <path class="s" pathLength="1" d="M12 48 C62 48 74 112 112 112 M12 112 H112 M12 176 C62 176 74 112 112 112" />
           <path class="a" pathLength="1" d="M112 112 H180" style="--fd:300ms" />
           <path class="s" pathLength="1" d="M180 112 C204 112 208 64 236 64 M180 112 H236 M180 112 C204 112 208 160 236 160" style="--fd:500ms" />
-          <text x="12" y="38">Maps</text><text x="12" y="102">Forms</text><text x="12" y="198">Referrals</text>
+          {site.hero.leadSources.map((src, i) => <text x="12" y={[38, 102, 198][i]}>{src}</text>)}
           <circle class="hot" cx="112" cy="112" r="5" />
           <text class="k" x="60" y="140">Capture</text>
           <circle class="dot" cx="180" cy="112" r="4" /><text x="166" y="96">Score</text>
@@ -137,7 +137,7 @@ const cd = candles();
         </svg>
         <i class="pt" style="left: 37.33%; top: 49.8%"></i>
       </div>
-      <figcaption><b>Figure 4.</b> Where the line turns into a lead flow: captured, scored, then a text-back, a booking and a review request. Labels illustrative. Source: own work</figcaption>
+      <figcaption><b>Figure 4.</b> Where the line turns into a lead flow: leads captured from several sources, then scored hot, warm or cold. Labels illustrative. Source: own work</figcaption>
     </figure>
   </div>
   <div class="note">
@@ -150,13 +150,14 @@ const cd = candles();
       ))}
     </ol>
     <p class="fn"><span class="fnn">3</span>{story.notes.whyNorthstar ?? <span class="ph">{ASK.whyNorthstar}</span>}</p>
-    <a class="more" href="/projects/northstar" data-cursor="Open">Read the note</a>
+    <a class="more" href="/projects/northstar" data-cursor="Open">Read the note<span class="sr-only"> on {company.name}</span></a>
   </div>
   <i class="pt-m"></i>
 </section>
 
-<!-- 3.1 Lead scraper -->
-<section class="ch" id="projects" data-label="Lead scraper" aria-labelledby="t-apps">
+{/* 3.1 Lead scraper */}
+<div id="projects">
+<section class="ch" id="lead-scraper-note" data-label="Lead scraper" aria-labelledby="t-apps">
   <div class="rail"><p class="tape"><b>{story.dates.leadScraper ?? <span class="ph">{ASK.date}</span>}</b>{proj["lead-scraper"].status}</p></div>
   <div class="band">
     <figure class="fig cap-left" data-cap="left" style="--fl: 90px">
@@ -178,12 +179,12 @@ const cd = candles();
     <p class="num sub" data-ticker>3.1</p>
     <h3>{proj["lead-scraper"].title}</h3>
     <p>{proj["lead-scraper"].abstract}</p>
-    <a class="more" href="/projects/lead-scraper" data-cursor="Open">Read the note</a>
+    <a class="more" href="/projects/lead-scraper" data-cursor="Open">Read the note<span class="sr-only"> on {proj["lead-scraper"].title}</span></a>
   </div>
   <i class="pt-m"></i>
 </section>
 
-<!-- 3.2 Backtester: the one place the trading look goes further -->
+{/* 3.2 Backtester: the one place the trading look goes further */}
 <section class="ch" id="backtester-note" data-label="Backtester" aria-labelledby="t-bt">
   <div class="rail"><p class="tape"><b>{story.dates.backtester ?? <span class="ph">{ASK.date}</span>}</b>{proj.backtester.status}</p></div>
   <div class="band">
@@ -210,12 +211,12 @@ const cd = candles();
     <p class="num" data-ticker>3.2</p>
     <h3 id="t-bt">{proj.backtester.title}</h3>
     <p>{proj.backtester.abstract}</p>
-    <a class="more" href="/projects/backtester" data-cursor="Open">Read the note</a>
+    <a class="more" href="/projects/backtester" data-cursor="Open">Read the note<span class="sr-only"> on {proj.backtester.title}</span></a>
   </div>
   <i class="pt-m"></i>
 </section>
 
-<!-- 3.3 OpenClips -->
+{/* 3.3 OpenClips */}
 <section class="ch" id="openclips-note" data-label="OpenClips" aria-labelledby="t-oc">
   <div class="rail"><p class="tape"><b>{story.dates.openclips ?? <span class="ph">{ASK.date}</span>}</b>{proj.openclips.status}</p></div>
   <div class="band">
@@ -239,12 +240,14 @@ const cd = candles();
     <p class="num" data-ticker>3.3</p>
     <h3 id="t-oc">{proj.openclips.title}</h3>
     <p>{proj.openclips.abstract}</p>
-    <a class="more" href="/projects/openclips" data-cursor="Open">Read the note</a>
+    <a class="more" href="/projects/openclips" data-cursor="Open">Read the note<span class="sr-only"> on {proj.openclips.title}</span></a>
   </div>
   <i class="pt-m"></i>
 </section>
 
-<!-- 4 Limitations -->
+</div>
+
+{/* 4 Limitations */}
 <section class="ch" id="limitations" data-label="Limitations" aria-labelledby="t-lim">
   <div class="rail"><p class="tape"><b>Today</b>Being honest about it</p></div>
   <div class="band"></div>
@@ -259,7 +262,7 @@ const cd = candles();
   </div>
 </section>
 
-<!-- 5 Future work: the forecast spread, one path per field -->
+{/* 5 Future work: the forecast spread, one path per field */}
 <section class="ch" id="future-work" data-label="Next" aria-labelledby="t-next">
   <div class="rail"><p class="tape"><b data-ticker>{education.graduation}</b>Graduating</p></div>
   <div class="band">
@@ -279,7 +282,8 @@ const cd = candles();
     <p class="num" data-ticker>5</p>
     <h2 id="t-next">Future work</h2>
     <p>I am looking for internships in <strong>{list(lookingFor)}</strong>. I graduate in {education.graduation}.</p>
-
+  </div>
+  <div class="note note-2">
     <h3 class="sub-h">Correspondence</h3>
     <p>Recruiting for an internship, or need a lead system built? Write to me.</p>
     <div class="actions">
@@ -320,9 +324,10 @@ const cd = candles();
     border-top: 1px solid var(--color-line);
   }
   #paper .ch.contents { border-top: 0; padding-top: 360px; padding-bottom: 40px; }
-  #paper .rail { position: relative; z-index: 2; padding-top: 4px; }
-  #paper .band { position: relative; min-height: 240px; }
-  #paper .note { position: relative; z-index: 2; }
+  #paper .rail { position: relative; z-index: 2; padding-top: 4px; grid-column: 1; grid-row: 1; }
+  #paper .band { position: relative; min-height: 240px; grid-column: 2; grid-row: 1 / span 2; }
+  #paper .note { position: relative; z-index: 2; grid-column: 3; grid-row: 1; }
+  #paper .note-2 { grid-row: 2; }
 
   /* Tape entries */
   #paper .tape { margin: 0; font: 400 13px/1.5 var(--font-mono); color: var(--color-muted); }
@@ -377,10 +382,23 @@ const cd = candles();
   #paper ul.refs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink); text-underline-offset: 4px; }
 
   /* Figures sit in the band; the caption goes beside the plot on the side the line never visits */
-  #paper .fig { position: relative; margin: 0 0 0 var(--fl, 0px); display: grid; gap: 20px; align-items: start; width: fit-content; }
-  #paper .fig.cap-right { grid-template-columns: 300px 170px; }
-  #paper .fig.cap-left { grid-template-columns: 170px 300px; }
-  #paper .fig.cap-below { grid-template-columns: 300px; }
+  #paper .fig { --fw: 490px; position: relative; margin: 0 0 0 clamp(0px, var(--fl, 0px), calc(100% - var(--fw))); display: grid; gap: 20px; align-items: start; width: fit-content; max-width: 100%; }
+  #paper .fig.cap-right { grid-template-columns: minmax(0, 300px) minmax(110px, 170px); }
+  #paper .fig.cap-left { grid-template-columns: minmax(110px, 170px) minmax(0, 300px); }
+  #paper .fig.cap-below { --fw: 300px; grid-template-columns: minmax(0, 300px); }
+
+  /* Laptops: the tape moves above the note, so the band keeps room for figure and caption */
+  @media (min-width: 64rem) and (max-width: 89.99rem) {
+    #paper .ch { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); column-gap: 40px; }
+    #paper .rail { grid-column: 2; grid-row: 1; padding: 0 0 14px; }
+    #paper .band { grid-column: 1; grid-row: 1 / span 3; }
+    #paper .note { grid-column: 2; grid-row: 2; }
+    #paper .note-2 { grid-row: 3; }
+    #paper .fig { --fw: 456px; gap: 16px; }
+    #paper .fig.cap-right { grid-template-columns: minmax(0, 280px) minmax(110px, 160px); }
+    #paper .fig.cap-left { grid-template-columns: minmax(110px, 160px) minmax(0, 280px); }
+    #paper .fig.cap-below { --fw: 280px; grid-template-columns: minmax(0, 280px); }
+  }
   #paper .plot { position: relative; }
   #paper .plot svg { display: block; width: 100%; height: auto; overflow: visible; }
   #paper .fig figcaption { position: relative; z-index: 2; font-size: 12px; line-height: 1.55; color: var(--color-muted); }
@@ -422,10 +440,11 @@ const cd = candles();
   @media (max-width: 63.99rem) {
     #paper .ch { grid-template-columns: 28px minmax(0, 1fr); column-gap: 16px; padding: 72px 20px; }
     #paper .ch.contents { padding-top: 140px; }
-    #paper .rail, #paper .band, #paper .note { grid-column: 2; }
+    #paper .rail, #paper .band, #paper .note { grid-column: 2; grid-row: auto; }
     #paper .rail { order: 1; padding: 0 0 14px; }
     #paper .note { order: 2; }
     #paper .band { order: 3; min-height: 0; margin-top: 28px; }
+    #paper .note-2 { order: 4; margin-top: 12px; }
     #paper .band:empty { display: none; }
     #paper .fig, #paper .fig.cap-right, #paper .fig.cap-left, #paper .fig.cap-below { margin-left: 0; width: 100%; max-width: 420px; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     #paper .fig.cap-left figcaption { order: 2; text-align: left; }

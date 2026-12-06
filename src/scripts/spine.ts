@@ -222,13 +222,14 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
     for (const el of [guide, ro]) el.setAttribute("aria-hidden", "true");
     document.body.append(guide, ro);
     const SKIP = "a, button, input, select, textarea, label, summary, #hero";
+    let guideOn = false;
     addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse" || !samples.length) return;
       const base = paper.getBoundingClientRect();
       const y = e.clientY - base.top;
       const t = e.target as Element;
       const ok = y > heroEnd && y <= headPt.y && !t.closest?.(SKIP);
-      html.classList.toggle("sp-guide-on", ok);
+      if (ok !== guideOn) { guideOn = ok; html.classList.toggle("sp-guide-on", ok); }
       if (!ok) return;
       const p = samples[idxAtY(y)];
       const lx = base.left + p.x;
@@ -240,7 +241,7 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
       ro.textContent = sec?.dataset.label ?? "";
       ro.style.transform = `translate3d(${lx + 10}px, ${e.clientY - 16}px, 0)`;
     }, { passive: true });
-    document.addEventListener("mouseleave", () => html.classList.remove("sp-guide-on"));
+    document.addEventListener("mouseleave", () => { guideOn = false; html.classList.remove("sp-guide-on"); });
   }
 
   const start = () => { build(); kick(); };
