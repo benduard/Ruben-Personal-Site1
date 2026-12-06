@@ -141,7 +141,7 @@ function run(gsap: GSAP, ScrollTrigger: unknown, mode: "on" | "lite") {
   gsap.set(e.xh, { opacity: 0 });
   e.fnum.textContent = "00";
   e.fstate.textContent = INTRO_STATE[0];
-  e.fdetail.textContent = INTRO_STATE[1];
+  e.fdetail.textContent = mode === "on" ? INTRO_STATE[1] : "Five chapters, from economics to what comes next";
   e.steps.forEach((s) => s.classList.remove("on"));
 
   /* ---------- camera ---------- */

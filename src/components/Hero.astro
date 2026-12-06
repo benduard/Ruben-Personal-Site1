@@ -109,10 +109,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
         <g id="h-v3">
           {g.flowPaths.map((d) => <path class="soft h-v3p flow" d={d} />)}
-          {g.sources.map((s) => (
+          {g.sources.map((s, i) => (
             <g class="h-v3m">
               <circle class="inkfill" cx="780" cy={s.y} r="3.5" />
-              <text class="sl" opacity="0" x="772" y={s.y + 4} text-anchor="end">{s.name}</text>
+              <text class="sl" opacity="0" x="772" y={s.y + 4} text-anchor="end">{site.hero.leadSources[i] ?? s.name}</text>
             </g>
           ))}
           {g.stages.map((s, i) => (
@@ -257,7 +257,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   /* SVG */
   #w { width: 100%; height: calc(100svh - 64px - 260px); overflow: hidden; display: block; }
   #w text { font-family: var(--font-mono); font-size: calc(12px * var(--k2, 1) * var(--tk, 1)); fill: var(--color-muted); }
-  #w text.big { font-family: var(--font-sans); font-size: calc(15px * var(--k2, 1) * var(--tk, 1)); fill: var(--color-ink); }
+  #w text.big { font-family: var(--font-sans); font-size: calc(15px * var(--k2, 1) * var(--tk, 1)); fill: var(--color-ink); paint-order: stroke; stroke: var(--color-bg); stroke-width: calc(6px * var(--k2, 1) * var(--tk, 1)); stroke-linejoin: round; }
   /* Stop numbers sit just above their marker with a page-coloured halo, so the line never runs through them at any zoom */
   #w text.num { font-size: calc(11px * var(--k2, 1) * var(--tk, 1)); fill: var(--color-ink); dominant-baseline: central; transform: translateY(calc(-22px * var(--k2, 1) * var(--tk, 1))); paint-order: stroke; stroke: var(--color-bg); stroke-width: calc(5px * var(--k2, 1) * var(--tk, 1)); stroke-linejoin: round; }
   #w text.acctext { fill: var(--color-accent); }

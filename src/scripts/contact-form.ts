@@ -51,7 +51,10 @@ if (form) {
     }
     if (live) return;
     event.preventDefault();
-    if (note) note.hidden = false;
+    /* One note: on submit it says plainly that nothing went anywhere */
+    const lead = note?.querySelector<HTMLElement>("[data-offline-lead]");
+    if (lead) lead.textContent = "Nothing was sent: this form is not connected yet.";
+    note?.classList.add("bg-card", "text-ink");
     note?.scrollIntoView({ block: "nearest" });
   });
 }

@@ -10,7 +10,7 @@ const cta = "inline-flex h-11 items-center rounded-lg bg-ink px-4 text-[15px] fo
       {site.nav.map((n) => <a href={n.href} class={link}>{n.label}</a>)}
       <a href="/contact" class={`${cta} ml-3`}>Get in touch</a>
     </div>
-    <details class="relative md:hidden">
+    <details class="relative md:hidden" data-menu>
       <summary class="inline-flex h-11 min-w-11 cursor-pointer list-none items-center rounded-lg border border-line px-4 text-[15px] text-ink [&::-webkit-details-marker]:hidden">Menu</summary>
       <div class="absolute right-0 top-12 z-50 flex w-56 flex-col rounded-lg border border-line bg-card p-2">
         {site.nav.map((n) => <a href={n.href} class={link}>{n.label}</a>)}
@@ -19,3 +19,14 @@ const cta = "inline-flex h-11 items-center rounded-lg bg-ink px-4 text-[15px] fo
     </details>
   </nav>
 </header>
+
+<script is:inline>
+  /* Close the phone menu after a link tap, on Escape and on a tap outside it */
+  (function () {
+    var m = document.querySelector("[data-menu]");
+    if (!m) return;
+    m.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a")) m.open = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && m.open) { m.open = false; m.querySelector("summary").focus(); } });
+    document.addEventListener("click", function (e) { if (m.open && !m.contains(e.target)) m.open = false; });
+  })();
+</script>

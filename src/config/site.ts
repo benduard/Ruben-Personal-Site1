@@ -28,6 +28,11 @@ export const site = {
     summary:
       "Websites that book appointments, instant text-back and review requests, built on GoHighLevel for local businesses.",
   },
+  /* Hero figure copy: chapter titles and the lead-flow diagram labels (illustrative, from the approved prototype) */
+  hero: {
+    chapters: ["Learning how markets decide", "Putting models to work", "Building a company on it", "What I have built", "Next, your team"],
+    leadSources: ["Maps", "Forms", "Referrals"],
+  },
   role: "Economics at Texas A&M. I build lead generation and follow-up automations.",
   lookingFor: ["finance", "AI strategy", "analytics", "consulting"],
   whatIDo: [
@@ -66,10 +71,6 @@ export const site = {
           heading: "How it works",
           body: "A visitor books an appointment on the website. Someone who gets in touch receives an instant text-back, and a review request goes out afterward. The automations run on GoHighLevel.",
         },
-        {
-          heading: "Stack",
-          body: "The company site is a static Astro site styled with Tailwind and animated with GSAP. Automations are built on GoHighLevel.",
-        },
       ],
     },
     {
@@ -87,10 +88,6 @@ export const site = {
         {
           heading: "Where the leads go",
           body: "Each scored lead is sent to a GoHighLevel webhook. GoHighLevel is also the platform the Northstar Client Acquisitions automations run on.",
-        },
-        {
-          heading: "Stack",
-          body: "Python, with Apify or the Google Places API as the data source and a GoHighLevel webhook as the destination.",
         },
       ],
     },
@@ -110,10 +107,6 @@ export const site = {
           heading: "What it is not",
           body: "It is not a trading system. There is no live trading. It is a learning project about how backtests are built and where they go wrong.",
         },
-        {
-          heading: "Stack",
-          body: "Python, pandas, scikit-learn, vectorbt and pytest, with prices from yfinance.",
-        },
       ],
     },
     {
@@ -131,10 +124,6 @@ export const site = {
         {
           heading: "What I am doing with it",
           body: "Experimenting. I run it and study how it works, to learn how a video pipeline fits together.",
-        },
-        {
-          heading: "Stack",
-          body: "The tool is built with FastAPI, faster-whisper and mediapipe.",
         },
       ],
     },
