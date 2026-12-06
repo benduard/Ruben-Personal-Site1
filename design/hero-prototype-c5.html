@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero prototype C4: Ruben Valderrama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  /* Graphite ramp (neutral, not Northstar's warm night) + one accent from the world */
+  :root{--bg:#141415;--surface:#19191b;--raised:#232325;--ink:#ededed;--text2:#a1a1a6;--muted:#85858b;--rule:rgba(237,237,237,.08);--grid:rgba(237,237,237,.045);--accent:#CC6474;--ease:cubic-bezier(.22,1,.36,1)}
+  body[data-p="cobalt"]{--bg:#0b0d14;--surface:#11141c;--raised:#1a1e28;--ink:#eef0f5;--text2:#a3a9b8;--muted:#7a8296;--rule:rgba(238,240,245,.08);--grid:rgba(238,240,245,.045);--accent:#6E9BE8}
+  body[data-p="sage"]{--accent:#95B89C}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;transition:background-color .4s var(--ease),color .4s var(--ease)}
+  .bar{position:fixed;top:0;left:0;right:0;height:64px;display:flex;justify-content:space-between;align-items:center;padding:0 48px;z-index:9;background:var(--bg);border-bottom:1px solid var(--rule)}
+  .mark{font-family:"Instrument Serif",serif;font-size:24px;line-height:1;letter-spacing:-.01em}
+  .mark i{font-style:normal;color:var(--accent)}
+  .pal{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+  .pal button{width:20px;height:20px;border-radius:50%;border:1px solid var(--rule);cursor:pointer}
+  .pal button[aria-pressed=true]{outline:1px solid var(--ink);outline-offset:3px}
+  .track{height:520svh}
+  .frame{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);align-items:center;gap:48px;padding:64px 48px 0}
+  h1{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(56px,6.2vw,96px);line-height:.98;letter-spacing:-.02em}
+  h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+  h1 .ln span{display:block}
+  .role{margin-top:24px;font-size:19px;line-height:30px;max-width:28rem;color:var(--text2)}
+  .role b{color:var(--ink);font-weight:500}
+  .actions{display:flex;align-items:center;gap:24px;margin-top:32px}
+  .btn{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:15px;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.4);transition:background-color .15s var(--ease),transform .15s var(--ease)}
+  .btn:hover{background:#ffffff}.btn:active{transform:scale(.98)}
+  .link{color:var(--text2);text-decoration:none;font-size:15px;border-bottom:1px solid var(--rule);padding-bottom:2px;transition:color .15s var(--ease),border-color .15s var(--ease)}
+  .link:hover{color:var(--ink);border-color:var(--ink)}
+  ol.ch{list-style:none;padding:0;margin-top:48px;border-top:1px solid var(--rule)}
+  ol.ch li{display:grid;grid-template-columns:32px 1fr;height:36px;align-items:center;border-bottom:1px solid var(--rule);font-size:14px;color:var(--muted);transition:color .3s var(--ease)}
+  ol.ch li span{font-family:"IBM Plex Mono",monospace;font-size:12px;font-variant-numeric:tabular-nums}
+  ol.ch li.on{color:var(--ink)} ol.ch li.on span{color:var(--accent)}
+  .cap{margin-top:16px;min-height:72px;font-size:14px;line-height:22px;color:var(--text2);max-width:28rem}
+  .cap .w{display:inline-block;white-space:pre}
+  figure{margin:0;display:flex;flex-direction:column;gap:12px}
+  figcaption{display:flex;justify-content:space-between;gap:24px;font-size:13px;line-height:20px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px}
+  figcaption b{color:var(--text2);font-weight:500}
+  figcaption .src{font-family:"IBM Plex Mono",monospace;font-size:12px;white-space:nowrap}
+  svg{width:100%;height:calc(100svh - 64px - 260px);overflow:hidden;display:block}
+  svg text{font-family:"IBM Plex Mono",monospace;font-size:calc(12px * var(--k2,1));fill:var(--muted)}
+  svg text.big{font-family:"IBM Plex Sans",sans-serif;font-size:calc(15px * var(--k2,1));fill:var(--ink)}
+  .ink{stroke:var(--ink);fill:none;stroke-width:1.6}
+  .soft{stroke:var(--muted);fill:none;stroke-width:1}
+  .acc{stroke:var(--accent);fill:none;stroke-width:2}
+  .gridl{stroke:var(--grid);stroke-width:1}
+  .note{padding:240px 48px;max-width:48rem;color:var(--text2);font-size:17px;line-height:28px}
+  .note b{color:var(--ink);font-weight:500}
+  .note p+p{margin-top:16px}
+  .meta{list-style:none;padding:0;margin-top:48px;display:flex;gap:24px;font-size:14px;color:var(--muted);border-top:1px solid var(--rule);padding-top:16px}
+  .meta a{color:var(--text2);text-decoration:none;transition:color .15s var(--ease)}.meta a:hover{color:var(--ink)}
+  .mask{display:inline-block;overflow:hidden;vertical-align:bottom}.mask>span{display:inline-block}
+  .fhead{display:grid;grid-template-columns:auto 1fr;column-gap:24px;row-gap:4px;align-items:baseline;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+  .fidx{grid-row:span 2;display:flex;align-items:baseline;gap:6px;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:120px;flex-wrap:wrap}
+  .fidx #fnum{color:var(--accent)}
+  .steps{display:flex;gap:4px;flex-basis:100%;margin-top:8px}.steps i{display:block;width:16px;height:2px;background:var(--rule);transition:background-color .3s var(--ease)}.steps i.on{background:var(--accent)}
+  .fstate{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(28px,2.6vw,40px);line-height:1.1;letter-spacing:-.01em}
+  .fdetail{font-size:15px;line-height:22px;color:var(--text2);min-height:22px}
+  svg text.num{font-family:"IBM Plex Mono",monospace;font-size:calc(11px * var(--k2,1));fill:var(--ink);dominant-baseline:central}
+  @media (max-width:63.99rem){.bar{padding:0 20px}.pal span{display:none}.track{height:auto}.frame{position:relative;height:auto;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:112px 20px 32px}figure{margin-top:48px}h1{font-size:44px}.fhead{grid-template-columns:1fr}.fidx{grid-row:auto}.fdetail{min-height:44px}svg{height:auto;aspect-ratio:1.3/1}figcaption{flex-direction:column;gap:4px}}
+</style>
+</head>
+<body data-p="maroon">
+<div class="bar">
+  <span class="mark">R. Valderrama</span>
+  <div class="pal"><span>Accent, prototype only</span>
+    <button data-p="maroon" style="background:#CC6474" aria-pressed="true" title="Graphite and Aggie maroon"></button>
+    <button data-p="cobalt" style="background:#6E9BE8" aria-pressed="false" title="Ink and cobalt"></button>
+    <button data-p="sage" style="background:#95B89C" aria-pressed="false" title="Graphite and sage"></button>
+  </div>
+</div>
+
+<section class="track" id="hero"><div class="frame">
+  <div class="copy">
+    <h1><span class="ln"><span>Ruben</span></span><span class="ln"><span>Valderrama</span></span></h1>
+    <p class="role in"><b>Economics at Texas A&amp;M. I build AI and automation systems.</b> I founded Northstar Client Acquisitions, and I graduate in May 2027.</p>
+    <div class="actions in"><a class="btn" href="#">Get in touch</a><a class="link" href="#">See the projects</a></div>
+    <ul class="meta in"><li>Texas A&amp;M, class of 2027</li><li><a href="https://www.linkedin.com/in/ruben-valderrama-27b956328/">LinkedIn</a></li><li><a href="https://github.com/benduard">GitHub</a></li></ul>
+  </div>
+  <figure>
+    <div class="fhead" aria-live="polite">
+      <div class="fidx"><span class="mask"><span id="fnum">00</span></span><span class="of">/ 05</span>
+        <span class="steps" id="steps"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <h2 class="fstate"><span class="mask"><span id="fstate">Follow the line</span></span></h2>
+      <p class="fdetail" id="fdetail">Five chapters, one scroll</p>
+    </div>
+  <svg id="w" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs><clipPath id="reveal"><rect id="revealR" x="60" y="0" width="0" height="960"/></clipPath></defs>
+    <g id="grid"></g>
+    <path id="area" clip-path="url(#reveal)" fill="var(--accent)" opacity=".07" d="M80 900 C 150 880 170 800 200 780 S 420 560 520 520 S 800 720 900 700 S 1100 400 1180 360 S 1340 230 1400 200 L1400 960 L80 960 Z"/>
+    <path id="axis" class="soft" d="M60 40 V960 H1580"/>
+    <g id="ticks"></g>
+    <text id="timeL" x="1500" y="985">Time</text>
+    <g id="xh" opacity="0">
+      <path id="xhV" class="soft" style="stroke-dasharray:3 5"/><path id="xhH" class="soft" style="stroke-dasharray:3 5"/>
+      <rect id="xhTx" width="2" height="12" fill="var(--accent)"/><rect id="xhTy" width="12" height="2" fill="var(--accent)"/>
+      <text id="xhL" text-anchor="middle" style="fill:var(--accent)"></text>
+    </g>
+    <path id="trail" class="ink" style="stroke-width:2.2" d="M80 900 C 150 880 170 800 200 780 S 420 560 520 520 S 800 720 900 700 S 1100 400 1180 360 S 1340 230 1400 200"/>
+    <g id="v1"></g><g id="v2"></g><g id="v3"></g><g id="v4"></g><g id="v5"></g>
+    <g id="stops"></g>
+    <circle id="halo" r="16" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0"/>
+    <circle id="dot" r="7" fill="var(--accent)"/>
+  </svg>
+  <figcaption><span><b>Figure 1.</b> From supply and demand to systems that book the call</span><span class="src">Source: own work</span></figcaption>
+  </figure>
+</div></section>
+
+<div class="note"><p><b>Prototype C4, after an Unslop pass.</b> Uppercase tracked labels became sentence case, the amber became one accent from your world (Aggie maroon, lifted to read on dark), the button is off-white, the looping halo is gone, and the hero is framed as Figure 1 of a working paper. The name rises in on load, and the caption under the chapter list rewrites itself at each stop.</p><p>Earlier rounds: New in this round: the grid and axes draw in on load, a dashed chart crosshair follows the dot with the chapter on the x axis, the area under the line fills in as you go, Booked pulses each time a lead lands, the overview drops the small labels, and phones play the whole story once when it scrolls into view. The path is now a rising data line on a chart grid. The camera follows the dot, and each stop draws its own small scene: supply and demand at Economics, a network growing out of the equilibrium point at AI, live lead flow at Northstar, a backtest, map pins and an agent graph at "built", and a forecast fan for what's next. At the end the camera pulls back to show the whole picture. The colour dots (top right) switch the palette.</p></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const NS="http://www.w3.org/2000/svg",$=id=>document.getElementById(id);
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const txt=(x,y,s,p,a={})=>{const t=el("text",{x,y,...a},p);t.textContent=s;return t};
+const draw=p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;return p};
+const path=(d,cls,p,st)=>{const e=el("path",{d,class:cls},p);if(st)e.setAttribute("style",st);return e};
+
+/* palette switch */
+document.querySelectorAll(".pal button").forEach(b=>b.onclick=()=>{document.body.dataset.p=b.dataset.p;document.querySelectorAll(".pal button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+
+/* grid */
+const grid=$("grid");for(let x=60;x<=1580;x+=80)el("line",{x1:x,y1:40,x2:x,y2:960,class:"gridl"},grid);for(let y=40;y<=960;y+=80)el("line",{x1:60,y1:y,x2:1580,y2:y,class:"gridl"},grid);
+
+/* main trail + stop fractions */
+const trail=$("trail"),TL=trail.getTotalLength();
+const stopPts=[[200,780],[520,520],[900,700],[1180,360],[1400,200]];
+const frac=stopPts.map(([x,y])=>{let b=1e9,f=0;for(let i=0;i<=600;i++){const q=trail.getPointAtLength(TL*i/600);const d=Math.hypot(q.x-x,q.y-y);if(d<b){b=d;f=i/600}}return f});
+trail.style.strokeDasharray=TL;trail.style.strokeDashoffset=TL;
+const stopsG=$("stops"),stopMarks=[],fulls=[],nums=[];
+const stopLbl=[["B.S. Economics",90,752,"start"],["AI for Business",548,500,"start"],["Northstar",918,742,"start"],["Built",1160,334,"end"],["Open to internships",1380,172,"end"]];const markC=[];
+stopPts.forEach(([x,y],i)=>{const g=el("g",{opacity:0},stopsG);markC.push(el("circle",{cx:x,cy:y,r:12,fill:"var(--bg)",stroke:"var(--ink)","stroke-width":1.4,style:"transition:fill .3s,stroke .3s"},g));txt(x,y+1,"0"+(i+1),g,{class:"num","text-anchor":"middle"});
+  const [s,lx,ly,an]=stopLbl[i];fulls.push(txt(lx,ly,s,g,{class:"big","text-anchor":an}));stopMarks.push(g)});
+
+/* V1 supply & demand */
+const v1=$("v1"),v1ax=draw(path("M240 820 V950 H460","soft",v1)),dem=draw(path("M262 832 C 330 900 380 930 452 940","ink",v1)),sup=draw(path("M262 942 C 340 930 400 880 452 830","acc",v1));
+const v1l=el("g",{opacity:0},v1);txt(458,944,"D",v1l);txt(458,830,"S",v1l,{style:"fill:var(--accent)"});
+let eq={g:1e9};{const a=dem.getTotalLength(),b=sup.getTotalLength();for(let i=0;i<=150;i++){const p=dem.getPointAtLength(a*i/150);for(let j=0;j<=150;j++){const q=sup.getPointAtLength(b*j/150);const g=Math.hypot(p.x-q.x,p.y-q.y);if(g<eq.g)eq={g,x:(p.x+q.x)/2,y:(p.y+q.y)/2}}}}
+const eqDot=el("circle",{cx:eq.x,cy:eq.y,r:4.5,fill:"var(--accent)",opacity:0},v1);
+const eqG=el("g",{opacity:0},v1);path(`M${eq.x} ${eq.y} V950 M${eq.x} ${eq.y} H240`,"soft",eqG,"stroke-dasharray:3 4");txt(eq.x+10,eq.y-10,"Equilibrium",eqG);txt(eq.x,968,"Q*",eqG,{"text-anchor":"middle",style:"fill:var(--accent)"});txt(232,eq.y+4,"P*",eqG,{"text-anchor":"end",style:"fill:var(--accent)"});
+
+/* V2 network grows from equilibrium */
+const v2=$("v2"),layers=[[310,[330,380,430]],[395,[310,355,400,445]],[475,[350,410]]],nodes=[],edges=[];
+const link=draw(path(`M${eq.x} ${eq.y} C ${eq.x} 640 300 560 310 430`,"acc",v2,"stroke-width:1.2;stroke-dasharray:none"));
+for(let l=0;l<layers.length-1;l++)for(const y1 of layers[l][1])for(const y2 of layers[l+1][1])edges.push(draw(path(`M${layers[l][0]} ${y1} L${layers[l+1][0]} ${y2}`,"soft",v2)));
+layers.forEach(([x,ys],l)=>ys.forEach(y=>nodes.push(el("circle",{cx:x,cy:y,r:5,fill:"var(--bg)",stroke:l==2?"var(--accent)":"var(--ink)","stroke-width":1.5,opacity:0},v2))));
+const v2l=el("g",{opacity:0},v2);txt(300,290,"Data → model → decision",v2l);
+
+/* V3 Northstar lead flow (ambient loop) */
+const v3=$("v3"),srcs=[["Maps",775],["Forms",840],["Referrals",905]],v3paths=[],v3marks=[];
+srcs.forEach(([n,y])=>{v3paths.push(draw(path(`M780 ${y} C 840 ${y} 840 840 900 840 H1100`,"soft",v3,"stroke:var(--ink);opacity:.7")));
+  const g=el("g",{opacity:0},v3);el("circle",{cx:780,cy:y,r:3.5,fill:"var(--ink)"},g);txt(772,y+4,n,g,{"text-anchor":"end"});v3marks.push(g)});
+[["Capture",900],["Follow-up",1000],["Booked",1100]].forEach(([n,x],i)=>{const g=el("g",{opacity:0},v3);
+  el("rect",{x:x-8,y:832,width:16,height:16,fill:i==2?"var(--accent)":"var(--bg)",stroke:i==2?"var(--accent)":"var(--ink)","stroke-width":1.5},g);txt(x,872,n,g,{"text-anchor":"middle"});v3marks.push(g)});
+const v3dots=el("g",{opacity:0},v3);
+const ring=el("circle",{cx:1100,cy:840,r:8,fill:"none",stroke:"var(--accent)","stroke-width":1.4,opacity:0},v3dots);
+const land=()=>gsap.fromTo(ring,{attr:{r:9},opacity:.9},{attr:{r:24},opacity:0,duration:.9,ease:"power1.out",overwrite:true});
+v3paths.forEach((p,i)=>{const L=p.getTotalLength();for(let k=0;k<2;k++){const c=el("circle",{r:3,fill:"var(--accent)"},v3dots);const o={v:0};
+  gsap.to(o,{v:1,duration:3.4,repeat:-1,delay:i*.8+k*1.7,ease:"none",onRepeat:land,onUpdate:()=>{const q=p.getPointAtLength(L*o.v);c.setAttribute("cx",q.x);c.setAttribute("cy",q.y);c.setAttribute("opacity",o.v<.97?1:0)}})}});
+
+/* V4 things built */
+const v4=$("v4");
+let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+let y=480,pts=[];for(let i=0;i<=28;i++){y+=(r()-.55)*16;y=Math.max(415,Math.min(500,y));pts.push(`${1230+i*6} ${y.toFixed(1)}`)}
+const v4box=draw(path("M1222 405 V505 H1405","soft",v4)),price=draw(path("M"+pts.join(" L"),"ink",v4,"stroke-width:1.3"));
+let e=495,eq2=[];for(let i=0;i<=28;i++){e-=r()*3.2;eq2.push(`${1230+i*6} ${e.toFixed(1)}`)}const equity=draw(path("M"+eq2.join(" L"),"acc",v4,"stroke-width:1.5"));
+const v4a=el("g",{opacity:0},v4);txt(1222,525,"Backtester",v4a);
+const pinsG=el("g",{},v4),pins=[];[[1450,430],[1490,415],[1520,455],[1470,470],[1545,425],[1505,490],[1440,495],[1560,470]].forEach(([x,y])=>{const g=el("g",{opacity:0},pinsG);el("circle",{cx:x,cy:y,r:3.2,fill:"var(--accent)"},g);el("circle",{cx:x,cy:y,r:9,fill:"none",stroke:"var(--accent)","stroke-width":1,opacity:.5},g);pins.push(g)});
+const v4b=el("g",{opacity:0},v4);txt(1440,525,"Lead scraper",v4b);
+const ag=[[1260,580],[1310,555],[1310,610],[1365,580],[1410,560],[1410,605]],agE=[[0,1],[0,2],[1,3],[2,3],[3,4],[3,5]],agEdges=agE.map(([a,b])=>draw(path(`M${ag[a][0]} ${ag[a][1]} L${ag[b][0]} ${ag[b][1]}`,"soft",v4))),agN=ag.map(([x,y],i)=>el("circle",{cx:x,cy:y,r:i==3?6:4,fill:i==3?"var(--accent)":"var(--bg)",stroke:i==3?"var(--accent)":"var(--ink)","stroke-width":1.4,opacity:0},v4));
+const v4c=el("g",{opacity:0},v4);txt(1252,640,"AI agents",v4c);
+const film=el("g",{opacity:0},v4);el("rect",{x:1450,y:560,width:110,height:52,fill:"none",stroke:"var(--ink)","stroke-width":1.3},film);for(let i=0;i<7;i++){el("rect",{x:1455+i*15.5,y:564,width:7,height:5,fill:"var(--muted)"},film);el("rect",{x:1455+i*15.5,y:603,width:7,height:5,fill:"var(--muted)"},film)}el("rect",{x:1468,y:574,width:24,height:24,fill:"none",stroke:"var(--accent)","stroke-width":1.3},film);txt(1450,640,"OpenClips",film);
+
+/* V5 forecast fan */
+const v5=$("v5"),fut=draw(path("M1400 200 L1585 95","acc",v5,"stroke-dasharray:6 6")),band=el("path",{d:"M1400 200 L1585 45 L1585 150 Z",fill:"var(--accent)",opacity:0},v5);
+const v5l=el("g",{opacity:0},v5);txt(1385,200,"Graduating May 2027",v5l,{"text-anchor":"end"});
+fut.style.strokeDasharray="6 6";gsap.set(fut,{clipPath:"inset(0 100% 0 0)"});
+
+/* camera + dot */
+const svg=$("w"),cam={x:0,y:0,w:1600,h:1000},setCam=()=>{svg.setAttribute("viewBox",`${cam.x} ${cam.y} ${cam.w} ${cam.h}`);const k=cam.w/560;svg.style.setProperty("--k",k);svg.style.setProperty("--k2",Math.pow(k,.75))};
+const boxes=[[40,600,520,400],[230,250,600,460],[640,540,660,490],[1060,250,540,415],[1080,30,520,400],[0,0,1600,1000]];
+const dot=$("dot"),halo=$("halo"),st={v:0};
+/* axis ticks: one per stop, labelled with the chapter number */
+const ticks=$("ticks");stopPts.forEach(([x],i)=>{el("line",{x1:x,y1:960,x2:x,y2:968,class:"soft"},ticks)});
+const chName=["01 · Economics","02 · AI","03 · Northstar","04 · Built","05 · Next"];
+const xhV=$("xhV"),xhH=$("xhH"),xhTx=$("xhTx"),xhTy=$("xhTy"),xhL=$("xhL"),revealR=$("revealR");
+const chAt=v=>{let c=0;frac.forEach((f,i)=>{if(v>=f-0.002)c=i});return c};
+const place=()=>{const q=trail.getPointAtLength(TL*st.v);dot.setAttribute("cx",q.x);dot.setAttribute("cy",q.y);halo.setAttribute("cx",q.x);halo.setAttribute("cy",q.y);trail.style.strokeDashoffset=TL*(1-st.v);
+  revealR.setAttribute("width",Math.max(0,q.x-60));
+  xhV.setAttribute("d",`M${q.x} ${q.y+10} V960`);xhH.setAttribute("d",`M${q.x-10} ${q.y} H60`);
+  xhTx.setAttribute("x",q.x-1);xhTx.setAttribute("y",954);xhTy.setAttribute("x",54);xhTy.setAttribute("y",q.y-1);
+  xhL.setAttribute("x",q.x);xhL.setAttribute("y",988);const c=chAt(st.v);xhL.textContent=chName[c];if(st.v>0.001&&c!==curCh)setChapter(c)};
+const story=[["Learning how markets decide","B.S. Economics at Texas A&M"],
+ ["Putting models to work","Minor in AI for Business"],
+ ["Building a company on it","Founded Northstar Client Acquisitions: lead generation and follow-up automations for local businesses"],
+ ["Tools I use every day","A GoHighLevel lead scraper, a trading backtester, OpenClips and AI agents"],
+ ["Next, your team","Graduating May 2027. Open to internships in finance, AI strategy and analytics"]];
+let curCh=-1;const fnum=$("fnum"),fstate=$("fstate"),fdetail=$("fdetail"),stepEls=[...document.querySelectorAll("#steps i")];
+const roll=(elm,text,dir)=>{gsap.killTweensOf(elm);gsap.timeline().to(elm,{yPercent:-105*dir,duration:.22,ease:"power2.in"}).call(()=>{elm.textContent=text}).fromTo(elm,{yPercent:105*dir},{yPercent:0,duration:.5,ease:"expo.out"})};
+function setChapter(i){const dir=i>curCh?1:-1;curCh=i;
+  roll(fnum,"0"+(i+1),dir);roll(fstate,story[i][0],dir);
+  gsap.killTweensOf(fdetail);gsap.timeline().to(fdetail,{opacity:0,y:-4,duration:.15}).call(()=>{fdetail.textContent=story[i][1]}).fromTo(fdetail,{opacity:0,y:6},{opacity:1,y:0,duration:.4,ease:"expo.out"});
+  stepEls.forEach((e,j)=>e.classList.toggle("on",j<=i));
+  markC.forEach((c,j)=>{c.style.fill=j===i?"var(--accent)":"var(--bg)";c.style.stroke=j===i?"var(--accent)":"var(--ink)"})}
+place();
+
+const smallLabels=[...document.querySelectorAll("#v1 text,#v2 text,#v3 text,#v4 text,#v5 text")];
+
+/* load-in: grid and axis draw like a pen before any scrolling */
+const axis=$("axis"),AL=axis.getTotalLength();axis.style.strokeDasharray=AL;axis.style.strokeDashoffset=AL;
+gsap.set(stopMarks,{y:8});
+const enter=gsap.timeline({delay:.1})
+ .from("h1 .ln span",{yPercent:105,duration:.9,ease:"expo.out",stagger:.08})
+ .from(".copy .in",{opacity:0,y:12,duration:.5,ease:"expo.out",stagger:.06},"-=.55")
+ .from("figure",{opacity:0,duration:.6,ease:"power1.out"},"<");
+const intro=gsap.timeline({delay:.5})
+ .fromTo("#grid line",{opacity:0},{opacity:1,duration:.6,stagger:{each:.012,from:"start"}})
+ .to(axis,{strokeDashoffset:0,duration:1.1,ease:"power2.inOut"},"<.1")
+ .fromTo(["#ticks","#timeL"],{opacity:0},{opacity:1,duration:.4},"-=.3")
+ .fromTo(dot,{attr:{r:0}},{attr:{r:7},duration:.4,ease:"back.out(1.6)"},"-=.2")
+ .to("#xh",{opacity:1,duration:.4});
+
+const desktop=matchMedia("(min-width:64rem)").matches,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const T=gsap.timeline(desktop&&!reduce?{defaults:{ease:"none"},scrollTrigger:{trigger:"#hero",start:"top top",end:"bottom bottom",scrub:0.6}}:{defaults:{ease:"none"},paused:true});
+setCam();
+T.to(cam,{x:boxes[0][0],y:boxes[0][1],w:boxes[0][2],h:boxes[0][3],duration:.35,ease:"power1.inOut",onUpdate:setCam}).to(st,{v:frac[0],duration:.3,onUpdate:place},"<.05").to(stopMarks[0],{opacity:1,y:0,duration:.1,ease:"power2.out"})
+ .to(v1ax,{strokeDashoffset:0,duration:.12}).to(dem,{strokeDashoffset:0,duration:.18}).to(sup,{strokeDashoffset:0,duration:.18},"-=.06").to(v1l,{opacity:1,duration:.05})
+ .to(eqDot,{opacity:1,duration:.04}).to(eqG,{opacity:1,duration:.08}).to({},{duration:.15})
+ // to AI
+ .to(cam,{x:boxes[1][0],y:boxes[1][1],w:boxes[1][2],h:boxes[1][3],duration:.35,ease:"power1.inOut",onUpdate:setCam})
+ .to(st,{v:frac[1],duration:.35,onUpdate:place},"<").to(stopMarks[1],{opacity:1,y:0,duration:.1,ease:"power2.out"})
+ .to(link,{strokeDashoffset:0,duration:.15}).to(nodes.slice(0,3),{opacity:1,duration:.06,stagger:.02})
+ .to(edges,{strokeDashoffset:0,duration:.18,stagger:.004}).to(nodes.slice(3),{opacity:1,duration:.06,stagger:.02},"-=.1").to(v2l,{opacity:1,duration:.05}).to({},{duration:.15})
+ // to Northstar
+ .to(cam,{x:boxes[2][0],y:boxes[2][1],w:boxes[2][2],h:boxes[2][3],duration:.35,ease:"power1.inOut",onUpdate:setCam})
+ .to(st,{v:frac[2],duration:.35,onUpdate:place},"<").to(stopMarks[2],{opacity:1,y:0,duration:.1,ease:"power2.out"})
+ .to(v3paths,{strokeDashoffset:0,duration:.2,stagger:.04}).to(v3marks,{opacity:1,duration:.05,stagger:.02},"-=.15").to(v3dots,{opacity:1,duration:.06}).to({},{duration:.2})
+ // to built
+ .to(cam,{x:boxes[3][0],y:boxes[3][1],w:boxes[3][2],h:boxes[3][3],duration:.35,ease:"power1.inOut",onUpdate:setCam})
+ .to(st,{v:frac[3],duration:.35,onUpdate:place},"<").to(stopMarks[3],{opacity:1,y:0,duration:.1,ease:"power2.out"})
+ .to(v4box,{strokeDashoffset:0,duration:.08}).to(price,{strokeDashoffset:0,duration:.14}).to(equity,{strokeDashoffset:0,duration:.14},"-=.06").to(v4a,{opacity:1,duration:.04})
+ .to(pins,{opacity:1,duration:.04,stagger:.015}).to(v4b,{opacity:1,duration:.04})
+ .to(agEdges,{strokeDashoffset:0,duration:.12,stagger:.01}).to(agN,{opacity:1,duration:.04,stagger:.01},"-=.08").to(v4c,{opacity:1,duration:.04})
+ .to(film,{opacity:1,duration:.06}).to({},{duration:.15})
+ // to next
+ .to(cam,{x:boxes[4][0],y:boxes[4][1],w:boxes[4][2],h:boxes[4][3],duration:.3,ease:"power1.inOut",onUpdate:setCam})
+ .to(st,{v:1,duration:.3,onUpdate:place},"<").to(stopMarks[4],{opacity:1,y:0,duration:.1,ease:"power2.out"})
+ .to(fut,{clipPath:"inset(0 0% 0 0)",duration:.15}).to(band,{opacity:.14,duration:.15},"<").to(v5l,{opacity:1,duration:.05}).to({},{duration:.12})
+ // pull back
+ .to(cam,{x:0,y:0,w:1600,h:1000,duration:.4,ease:"power1.inOut",onUpdate:setCam}).to(fulls,{opacity:0,duration:.12},"<.1").to(nums,{opacity:1,duration:.12},"<.06")
+ .to(smallLabels,{opacity:0,duration:.12},"<").to("#xh",{opacity:0,duration:.1},"<")
+ .to({},{duration:.15});
+
+
+/* phones/tablets: play the story once when it comes into view; reduced motion: show the finished picture */
+if(reduce){intro.progress(1);T.progress(1)}
+else if(!desktop){new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){T.timeScale(T.duration()/11).play();o.disconnect()}},{threshold:.5}).observe(svg)}
+</script>
+</body>
+</html>
