@@ -1,0 +1,35 @@
+---
+import Base from "../layouts/Base.astro";
+import ContactForm from "../components/ContactForm.astro";
+import { site } from "../config/site";
+const link = "inline-flex min-h-11 items-center text-[16px] text-text2 transition-colors duration-200 ease-site hover:text-ink";
+---
+<Base title="Contact | Ruben Valderrama" description="Get in touch with Ruben Valderrama about projects, hiring or internships." path="/contact" crumbs={[{ name: "Contact", path: "/contact/" }]}>
+  <section class="wrap pb-8 pt-16 md:pt-24">
+    <div class="grid gap-12 md:grid-cols-[minmax(0,1fr)_320px] md:gap-16 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div>
+        <h1 class="font-serif text-5xl leading-[1.05] text-ink md:text-6xl">Get in touch</h1>
+        <p class="mt-4 max-w-[52ch] text-[17px] leading-7 text-text2">
+          Recruiters, founders and anyone who needs a lead system built: tell me what you are working on.
+        </p>
+        <div class="mt-10 max-w-xl">
+          <ContactForm />
+        </div>
+      </div>
+      <aside class="md:pt-24">
+        <div class="border-t border-line pt-6">
+          <h2 class="text-[15px] font-medium text-muted">Email</h2>
+          <a class="mt-1 inline-flex min-h-11 items-center break-all font-mono text-[15px] text-ink underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a>
+        </div>
+        <div class="mt-6 border-t border-line pt-6">
+          <h2 class="text-[15px] font-medium text-muted">Elsewhere</h2>
+          <ul class="mt-1">
+            {site.socials.map((s) => (
+              <li><a class={link} href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,235 @@
+@import "tailwindcss";
+/* Only scan the site source: tests and design notes mention banned class names on purpose */
+@source not "../../tests";
+@source not "../../design";
+@source not "../../.autobuild";
+@source not "../../test-results";
+@source not "../../playwright-report";
+/* Never emit the catch-all transition utility; transitions name their properties */
+@source not inline("transition");
+
+@theme {
+  --color-bg: #141415;
+  --color-card: #19191b;
+  --color-raised: #232325;
+  --color-ink: #ededed;
+  --color-text2: #a1a1a6;
+  --color-muted: #85858b;
+  --color-accent: #cc6474;
+  --color-line: rgba(237, 237, 237, 0.08);
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --ease-site: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+  html {
+    background: var(--color-bg);
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-bg);
+  }
+  h1, h2, h3 {
+    font-weight: 400;
+  }
+}
+
+/* One page container shared by nav, hero, sections and footer, so every left edge lines up */
+@utility wrap {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (min-width: 64rem) { padding-inline: 48px; }
+}
+
+/* ---------- Motion below the hero (src/scripts/motion.ts) ---------- */
+@layer components {
+  /* Page titles slide in on load; transform only, so the text paints at once */
+  @keyframes title-in { from { transform: translateY(14px); } }
+  main h1:not(#hero *) { animation: title-in 0.9s var(--ease-site) both; }
+
+  html.motion main :is([data-head], h2, h3, p, li, dl > div, aside > div, form > *, nav, [data-reveal]):not(.in):not(#hero *) {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  html.motion main .in {
+    transition:
+      opacity 0.7s var(--ease-site) var(--d, 0ms),
+      transform 0.9s var(--ease-site) var(--d, 0ms);
+  }
+
+  /* Section heads: the rule draws left to right; the number rolls and the title streams in */
+  html.motion [data-head] { position: relative; border-bottom-color: transparent; }
+  html.motion [data-head]::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 1px;
+    background: var(--color-line);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.2s var(--ease-site) var(--d, 0ms);
+  }
+  html.motion [data-head].in::after { transform: scaleX(1); }
+
+  /* Token stream: pieces of words arrive one after another behind a caret */
+  .tw { white-space: nowrap; }
+  html.motion.tokens .tk { opacity: 0; transition: opacity 0.22s var(--ease-site); }
+  html.motion.tokens .tk.on { opacity: 1; }
+  /* Zero width, so lines never reflow while the caret moves */
+  .caret { display: inline-block; position: relative; width: 0; height: 0.92em; vertical-align: -0.12em; transition: opacity 0.35s var(--ease-site); }
+  .caret::before { content: ""; position: absolute; left: 0.1em; top: 0; width: 0.3em; height: 100%; background: var(--color-accent); }
+  .caret.gone { opacity: 0; }
+
+  /* Project rows: an accent rule plots across the row on hover */
+  .row-link { position: relative; }
+  .row-link::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 1px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease-site);
+  }
+  .row-link:hover::after, .row-link:focus-visible::after { transform: scaleX(1); }
+  .row-link:not(:hover)::after { transform-origin: right; }
+
+  /* Text links: underline draws in */
+  .u-draw { background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size 0.5s var(--ease-site), color 0.2s var(--ease-site); }
+  .u-draw:hover, .u-draw:focus-visible { background-size: 100% 1px; }
+}
+
+/* ---------- Cursor: chart crosshair (src/scripts/motion.ts) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  html.cur-on, html.cur-on * { cursor: none; }
+  html.cur-on :is(input:not([type=checkbox]):not([type=radio]), textarea) { cursor: text; }
+}
+.cur {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-site);
+}
+html.cur-on .cur { opacity: 1; }
+html.cur-text .cur { opacity: 0; }
+
+/* Four short arms with a gap in the middle, like a plot crosshair */
+.cur-arm {
+  position: absolute;
+  left: 0; top: 0;
+  background: rgba(237, 237, 237, 0.55);
+  transition: transform 0.35s var(--ease-site), background-color 0.25s var(--ease-site);
+}
+.cur-arm.a1, .cur-arm.a3 { width: 1px; height: 5px; margin-left: -0.5px; }
+.cur-arm.a2, .cur-arm.a4 { width: 5px; height: 1px; margin-top: -0.5px; }
+.cur-arm.a1 { transform: translateY(-10px); }
+.cur-arm.a3 { transform: translateY(5px); }
+.cur-arm.a2 { transform: translateX(5px); }
+.cur-arm.a4 { transform: translateX(-10px); }
+/* Over something clickable the arms open out and turn maroon */
+html.cur-link .cur-arm { background: var(--color-accent); }
+html.cur-link .cur-arm.a1 { transform: translateY(-15px); }
+html.cur-link .cur-arm.a3 { transform: translateY(10px); }
+html.cur-link .cur-arm.a2 { transform: translateX(10px); }
+html.cur-link .cur-arm.a4 { transform: translateX(-15px); }
+html.cur-down .cur-arm.a1 { transform: translateY(-8px); }
+html.cur-down .cur-arm.a3 { transform: translateY(3px); }
+html.cur-down .cur-arm.a2 { transform: translateX(3px); }
+html.cur-down .cur-arm.a4 { transform: translateX(-8px); }
+
+/* Centre mark follows the section: a plotted point, a network node, a candle, a flow step */
+.cur-mark {
+  position: absolute;
+  left: 0; top: 0;
+  width: 3px; height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border: 0 solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-accent);
+  transition: width 0.3s var(--ease-site), height 0.3s var(--ease-site), margin 0.3s var(--ease-site),
+    border-radius 0.3s var(--ease-site), background-color 0.3s var(--ease-site), transform 0.3s var(--ease-site);
+}
+html[data-cur="node"] .cur-mark { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: transparent; border-width: 1px; }
+html[data-cur="candle"] .cur-mark { width: 3px; height: 8px; margin: -4px 0 0 -1.5px; border-radius: 0; }
+html[data-cur="flow"] .cur-mark { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 0; transform: rotate(45deg); background: transparent; border-width: 1px; }
+html.cur-link .cur-mark { transform: scale(0.6); }
+html.cur-link[data-cur="flow"] .cur-mark { transform: rotate(45deg) scale(0.6); }
+
+/* Short readout beside the crosshair, as on a chart */
+.cur-label {
+  position: absolute;
+  left: 14px; top: 10px;
+  font: 400 12px/1 var(--font-mono);
+  color: var(--color-ink);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.25s var(--ease-site), transform 0.35s var(--ease-site);
+}
+html.cur-named .cur-label { opacity: 1; transform: none; }
+
+/* Candle chart trailing the crosshair at true scale: green up, maroon down, muted to sit in the
+   graphite palette. Bodies and wicks are 1px tall boxes scaled to height, so a redraw is transforms only. */
+.cur, .cur-axes { --cur-up: #6fa383; --cur-dn: var(--color-accent); }
+.cur-candles { position: absolute; left: 0; top: 0; transition: opacity 0.6s var(--ease-site); }
+html.cur-idle .cur-candles, html.cur-link .cur-candles { opacity: 0; }
+html.cur-link .cur-candles { transition-duration: 0.2s; }
+.cur-c { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.3s var(--ease-site); }
+.cur-c-body, .cur-c-wick { position: absolute; left: 0; top: 0; height: 1px; transform-origin: 0 0; }
+.cur-c-body { width: 5px; margin-left: -2.5px; }
+.cur-c-wick { width: 1px; margin-left: -0.5px; opacity: 0.7; }
+.cur-c.up :is(.cur-c-body, .cur-c-wick) { background: var(--cur-up); }
+.cur-c.dn :is(.cur-c-body, .cur-c-wick) { background: var(--cur-dn); }
+.cur-c.eq :is(.cur-c-body, .cur-c-wick) { background: rgba(237, 237, 237, 0.4); }
+
+/* Chart axes for the whole window: hairline crosshair across the page and a price tag on the right edge */
+.cur-axes { position: fixed; inset: 0; z-index: 99; pointer-events: none; opacity: 0; transition: opacity 0.3s var(--ease-site); }
+html.cur-on .cur-axes { opacity: 1; }
+html.cur-text .cur-axes { opacity: 0; }
+.cur-hl, .cur-vl { position: absolute; left: 0; top: 0; background: rgba(237, 237, 237, 0.07); }
+.cur-hl { width: 100%; height: 1px; margin-top: -0.5px; }
+.cur-vl { width: 1px; height: 100%; margin-left: -0.5px; }
+.cur-tag {
+  position: absolute;
+  right: 0; top: 0;
+  margin-top: -9px;
+  padding: 0 6px;
+  font: 400 11px/18px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border-left: 2px solid rgba(237, 237, 237, 0.4);
+  transition: border-color 0.25s var(--ease-site), opacity 0.6s var(--ease-site);
+}
+.cur-tag[data-dir="up"] { border-color: var(--cur-up); }
+.cur-tag[data-dir="dn"] { border-color: var(--cur-dn); }
+html.cur-idle .cur-tag { opacity: 0.5; }

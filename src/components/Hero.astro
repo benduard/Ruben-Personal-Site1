@@ -1,0 +1,191 @@
+---
+/**
+ * Hero: Figure 1, a model that learns as you add data.
+ * One screen, no scroll track. The server renders the finished picture (what no-JS and
+ * reduced-motion visitors see); src/scripts/hero.ts plays it in and makes it interactive:
+ * tap or click the plot to add a point and the fit, forecast and band refit.
+ * The page's line (src/scripts/spine.ts) picks up at the forecast's end, #h-dot.
+ */
+import { site } from "../config/site";
+import { SEED, VB, PLOT, X_NOW, X_END, TICK_X, fit, curve, spread, paths, trendWord, Y, at } from "../lib/fit";
+
+const m = fit(SEED);
+const ps = paths(curve(m), spread(m));
+const linkedin = site.socials.find((s) => s.label === "LinkedIn");
+const github = site.socials.find((s) => s.label === "GitHub");
+const classYear = site.education.graduation.replace(/^\D*/, "");
+const pad = (n: number) => String(n).padStart(2, "0");
+const gridY = [0.25, 0.5, 0.75].map((v) => Y(v));
+---
+<script is:inline>
+  /* Hide only what the hero script plays in, before first paint. Skipped for reduced motion.
+     If the script never boots, show everything. */
+  (function () {
+    var d = document.documentElement;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    d.classList.add("hero-js");
+    setTimeout(function () { if (!d.classList.contains("hero-boot")) d.classList.remove("hero-js"); }, 3000);
+  })();
+</script>
+
+<section class="hero" id="hero" aria-labelledby="hero-name">
+  <div class="hero-frame">
+    <div class="hero-copy">
+      <h1 id="hero-name" class="hs"><span class="ln"><span>Ruben</span></span><span class="ln"><span>Valderrama</span></span></h1>
+      <p class="hero-role hs"><b>{site.role}</b> I founded {site.company.name}, and I graduate in {site.education.graduation}.</p>
+      <div class="hero-actions in">
+        <a class="btn" href="/contact">Get in touch</a>
+        <a class="hero-link" href="#projects"><span>See the projects</span></a>
+      </div>
+      <ul class="hero-meta in">
+        <li>Texas A&amp;M, class of {classYear}</li>
+        {linkedin && <li><a href={linkedin.url} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>}
+        {github && <li><a href={github.url} target="_blank" rel="noopener noreferrer">GitHub</a></li>}
+      </ul>
+    </div>
+
+    <figure class="hero-fig" data-cur="node">
+      <svg id="w" viewBox={`0 0 ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid meet" role="img"
+        aria-label="A scatter of points rising over time, a curve fitted through them, and a dashed forecast with a widening band">
+        <defs><clipPath id="h-clip"><rect x={PLOT.l} y={PLOT.t - 8} width={PLOT.r - PLOT.l + 12} height={PLOT.b - PLOT.t + 8} /></clipPath></defs>
+        <g class="grid">
+          {gridY.map((y) => <line x1={PLOT.l} y1={y} x2={PLOT.r} y2={y} />)}
+        </g>
+        <path id="h-axis" class="axis" d={`M${PLOT.l} ${PLOT.t - 8} V${PLOT.b} H${PLOT.r}`} />
+        <rect class="future-zone" x={X_NOW} y={PLOT.t - 8} width={PLOT.r - X_NOW} height={PLOT.b - PLOT.t + 8} />
+        <line id="h-now" class="now" x1={X_NOW} y1={PLOT.t - 8} x2={X_NOW} y2={PLOT.b} />
+        <text class="lbl now-l" x={X_NOW + 8} y={PLOT.t + 4}>Now</text>
+        <g class="ticks">
+          {site.hero.axis.map((name, i) => (
+            <g class="tick" style={`--i:${i}`}>
+              <line x1={TICK_X[i]} y1={PLOT.b} x2={TICK_X[i]} y2={PLOT.b + 6} />
+              <text class="lbl tk-long" x={TICK_X[i]} y={PLOT.b + 24} text-anchor="middle">{name}</text>
+              <text class="lbl tk-short" x={TICK_X[i]} y={PLOT.b + 28} text-anchor="middle">{pad(i + 1)}</text>
+            </g>
+          ))}
+        </g>
+
+        <path id="h-band" class="fband" clip-path="url(#h-clip)" d={ps.band} />
+        <g id="h-res" class="res">
+          {SEED.map((p) => <line x1={p.x} y1={Y(p.v)} x2={p.x} y2={Y(at(m, p.x))} />)}
+        </g>
+        <path id="h-trail" class="fitl" d={ps.past} />
+        <path id="h-fut" class="futl" clip-path="url(#h-clip)" d={ps.future} />
+        <g id="h-pts">
+          {SEED.map((p, i) => <circle class="dpt" cx={p.x} cy={Y(p.v)} r="4.5" style={`--i:${i}`} />)}
+        </g>
+        <g id="h-ghost" class="ghost" aria-hidden="true">
+          <line class="gres" x1="0" y1="0" x2="0" y2="0" />
+          <circle r="4.5" />
+        </g>
+        <circle id="h-dot" cx={ps.end.x} cy={ps.end.y.toFixed(1)} r="6" />
+      </svg>
+
+      <figcaption>
+        <span class="cap hs"><b>Figure 1.</b> A model learning from data, then forecasting what comes next. Points illustrative. Source: own work</span>
+        <span class="ctl">
+          <span class="readout" id="h-read" aria-live="polite"><span id="h-n">{m.n}</span> points, trend <span id="h-trend">{trendWord(m)}</span></span>
+          <span class="hint" id="h-hint">Tap the chart to add a point</span>
+          <button type="button" class="reset" id="h-reset" hidden>Reset</button>
+        </span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  import { initHero } from "../scripts/hero";
+  initHero();
+</script>
+
+<style is:global>
+  /* Hero (Figure 1). Plain CSS, scoped by #hero, tokens from global.css. One screen tall, never a scroll track. */
+  #hero { --hero-grid: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+  .hero-frame {
+    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: center; gap: 56px;
+    max-width: 1600px; margin: 0 auto; padding: 32px 48px 40px; min-height: calc(100svh - 65px);
+  }
+  #hero h1 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(56px, 6.2vw, 96px); line-height: 0.98; letter-spacing: -0.02em; }
+  #hero h1 .ln { display: block; overflow: hidden; padding-bottom: 0.06em; }
+  #hero h1 .ln > span { display: block; transition: transform 0.9s var(--ease-site); }
+  #hero h1 .ln + .ln > span { transition-delay: 0.08s; }
+  .hero-role { margin-top: 24px; font-size: 19px; line-height: 30px; max-width: 28rem; color: var(--color-text2); }
+  .hero-role b { color: var(--color-ink); font-weight: 500; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 32px; }
+  #hero .btn {
+    display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 8px;
+    background: var(--color-ink); color: var(--color-bg); text-decoration: none; font-size: 15px; font-weight: 500;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, white 40%, transparent);
+    transition: background-color 0.15s var(--ease-site), transform 0.15s var(--ease-site);
+  }
+  #hero .btn:hover { background: color-mix(in srgb, var(--color-ink) 60%, white); }
+  #hero .btn:active { transform: scale(0.98); }
+  .hero-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text2); text-decoration: none; font-size: 15px; transition: color 0.15s var(--ease-site); }
+  .hero-link span { border-bottom: 1px solid var(--color-line); padding-bottom: 2px; transition: border-color 0.15s var(--ease-site); }
+  .hero-link:hover { color: var(--color-ink); }
+  .hero-link:hover span { border-color: var(--color-ink); }
+  .hero-meta {
+    list-style: none; padding: 16px 0 0; margin: 48px 0 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px;
+    font-size: 14px; color: var(--color-muted); border-top: 1px solid var(--color-line);
+  }
+  .hero-meta li { display: flex; align-items: center; min-height: 44px; }
+  .hero-meta a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text2); text-decoration: none; transition: color 0.15s var(--ease-site); }
+  .hero-meta a:hover { color: var(--color-ink); }
+  #hero .in { transition: opacity 0.5s var(--ease-site), transform 0.5s var(--ease-site); }
+
+  .hero-fig { margin: 0; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  #w { display: block; width: 100%; height: auto; max-height: calc(100svh - 65px - 170px); overflow: visible; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: crosshair; user-select: none; }
+  #w .grid line { stroke: var(--hero-grid); stroke-width: 1; }
+  #w .axis { fill: none; stroke: var(--color-muted); stroke-width: 1; }
+  #w .future-zone { fill: color-mix(in srgb, var(--color-ink) 2.5%, transparent); }
+  #w .now { stroke: var(--color-muted); stroke-width: 1; stroke-dasharray: 2 4; }
+  #w .ticks line { stroke: var(--color-muted); stroke-width: 1; }
+  #w .lbl { font-family: var(--font-mono); font-size: 11px; fill: var(--color-muted); }
+  #w .tk-short { display: none; }
+  #w .fband { fill: var(--color-accent); opacity: 0.13; transition: d 0s; }
+  #w .res line { stroke: color-mix(in srgb, var(--color-ink) 24%, transparent); stroke-width: 1; stroke-dasharray: 2 3; }
+  #w .fitl { fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #w .futl { fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-dasharray: 6 6; }
+  #w .dpt { fill: var(--color-bg); stroke: var(--color-ink); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; }
+  #w .dpt.added { stroke: var(--color-accent); }
+  #w #h-dot { fill: var(--color-accent); stroke: var(--color-bg); stroke-width: 3; transform-box: fill-box; transform-origin: center; }
+  #w .ghost { opacity: 0; pointer-events: none; transition: opacity 0.15s var(--ease-site); }
+  #w .ghost circle { fill: none; stroke: var(--color-accent); stroke-width: 1.25; }
+  #w .ghost .gres { stroke: var(--color-accent); stroke-width: 1; stroke-dasharray: 2 3; }
+  #w.hover .ghost { opacity: 1; }
+
+  .hero-fig figcaption { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--color-line); padding-top: 12px; font-size: 13px; line-height: 20px; color: var(--color-muted); }
+  .hero-fig figcaption b { color: var(--color-text2); font-weight: 500; }
+  .hero-fig .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; font-family: var(--font-mono); font-size: 12px; }
+  .hero-fig .readout { color: var(--color-text2); font-variant-numeric: tabular-nums; }
+  .hero-fig .reset { display: inline-flex; align-items: center; min-height: 44px; padding: 0; margin: -12px 0; border: 0; background: none; color: var(--color-text2); font: inherit; text-decoration: underline; text-decoration-color: var(--color-line); text-underline-offset: 4px; cursor: pointer; }
+  .hero-fig .reset:hover { color: var(--color-ink); }
+  .hero-fig .reset[hidden] { display: none; }
+
+  /* Phones and tablets: name first, then the figure; still about one screen */
+  @media (max-width: 63.99rem) {
+    .hero-frame { display: flex; flex-direction: column; align-items: stretch; gap: 28px; padding: 28px 20px 24px; min-height: 0; }
+    #hero h1 { font-size: 44px; }
+    .hero-role { margin-top: 16px; font-size: 17px; line-height: 27px; }
+    .hero-actions { margin-top: 20px; }
+    .hero-meta { margin-top: 20px; padding-top: 4px; }
+    .hero-fig { order: 0; }
+    #w { max-height: none; }
+    /* the plot renders at about half scale: lift its text back to a readable size */
+    #w .lbl { font-size: 20px; }
+    #w .tk-long { display: none; }
+    #w .tk-short { display: inline; }
+    #w .dpt { r: 7px; }
+    #w #h-dot { r: 9px; }
+  }
+
+  /* Pre-play state, set by the inline script only when hero.ts will run */
+  /* Name, intro and caption stream in like generated text (src/scripts/stream.ts) */
+  html.hero-js #hero .hs { opacity: 0; }
+  html.hero-stream #hero .hs .tk { opacity: 0; transition: opacity 0.22s var(--ease-site); }
+  html.hero-stream #hero .hs .tk.on { opacity: 1; }
+  html.hero-js #hero .in { opacity: 0; transform: translateY(12px); }
+  html.hero-js #w :is(.dpt, #h-dot) { transform: scale(0); }
+  html.hero-js #w :is(.res, .fband, .now, .now-l, .ticks) { opacity: 0; }
+  html.hero-js #w :is(#h-trail, #h-fut) { opacity: 0; }
+</style>

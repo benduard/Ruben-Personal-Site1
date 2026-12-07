@@ -1,0 +1,96 @@
+---
+/* Plain-prose facts page: what search engines and AI assistants quote when someone asks
+   "Who is Ruben Valderrama?". Every sentence is built from site.ts; add nothing that isn't there. */
+import Base from "../layouts/Base.astro";
+import { site } from "../config/site";
+import { ids } from "../lib/schema";
+
+const e = site.education;
+const list = (xs: string[]) => `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+const contactAnswer = site.emailIsPlaceholder
+  ? "Through the contact page on rubenvalderrama.com, or on LinkedIn."
+  : `By email at ${site.email}, through the contact page on rubenvalderrama.com, or on LinkedIn.`;
+
+const faq = [
+  {
+    q: "Who is Ruben Valderrama?",
+    a: `Ruben Valderrama is an Economics student at ${e.school} (${e.degree}, minor in ${e.minor}, graduating ${e.graduation}) and the founder of ${site.company.name}. He builds lead generation and follow-up automations.`,
+  },
+  {
+    q: "What is Ruben Valderrama studying?",
+    a: `A ${e.degree} at ${e.school} with a minor in ${e.minor}. He graduates in ${e.graduation}.`,
+  },
+  {
+    q: `What does ${site.company.name} do?`,
+    a: `${site.company.name} is the company Ruben founded for local businesses. ${site.company.summary}`,
+  },
+  {
+    q: "What has Ruben Valderrama built?",
+    a: `${list(site.projects.map((p) => p.title))}. Each one has its own page on this site.`,
+  },
+  {
+    q: "What kind of internship is Ruben Valderrama looking for?",
+    a: `Internships in ${list(site.lookingFor)}.`,
+  },
+  { q: "How do I contact Ruben Valderrama?", a: contactAnswer },
+];
+
+const faqLd = [
+  {
+    "@type": "FAQPage",
+    "@id": new URL("/about/#faq", site.url).href,
+    about: { "@id": ids.person },
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  },
+];
+const facts: [string, string][] = [
+  ["Name", site.name],
+  ["Studies", `${e.degree}, ${e.school}`],
+  ["Minor", e.minor],
+  ["Graduates", e.graduation],
+  ["Founder of", site.company.name],
+  ["Builds", "Lead generation and follow-up automations"],
+  ["Looking for", `Internships in ${list(site.lookingFor)}`],
+];
+const link = "text-ink underline decoration-line underline-offset-4 transition-colors duration-200 ease-site hover:decoration-ink";
+---
+<Base
+  title="About | Ruben Valderrama"
+  description={`About Ruben Valderrama: Economics at ${e.school}, minor in ${e.minor}, founder of ${site.company.name}.`}
+  path="/about"
+  crumbs={[{ name: "About", path: "/about/" }]}
+  jsonLd={faqLd}
+>
+  <article class="wrap pb-8 pt-16 md:pt-24">
+    <div class="max-w-[68ch]">
+      <h1 class="font-serif text-[44px] leading-[1.08] text-ink md:text-[64px]">About Ruben Valderrama</h1>
+      <p class="mt-6 text-[17px] leading-7 text-text2">{faq[0].a}</p>
+      <p class="mt-4 text-[17px] leading-7 text-text2">
+        Through{" "}<a class={link} href={site.company.url} target="_blank" rel="noopener noreferrer">{site.company.name}</a> he
+        builds websites that book appointments, and sets up instant text-back and review requests on GoHighLevel. He also wrote a{" "}
+        <a class={link} href="/projects/lead-scraper/">lead scraper</a> that pulls local businesses from Google Maps and scores them hot, warm or cold, and a{" "}
+        <a class={link} href="/projects/backtester/">trading backtester</a> as a learning project.
+      </p>
+
+      <h2 class="mt-12 border-t border-line pt-6 font-serif text-[28px] leading-9 text-ink">Quick facts</h2>
+      <dl class="mt-4 grid gap-y-3 text-[16px] leading-6">
+        {facts.map(([k, v]) => (<div class="grid grid-cols-[120px_1fr] gap-x-6"><dt class="font-mono text-[14px] text-muted">{k}</dt><dd class="text-ink">{v}</dd></div>))}
+      </dl>
+
+      <h2 class="mt-12 border-t border-line pt-6 font-serif text-[28px] leading-9 text-ink">Questions</h2>
+      <div class="mt-2">
+        {faq.map((f) => (
+          <section class="border-b border-line py-5">
+            <h3 class="text-[17px] font-medium leading-7 text-ink">{f.q}</h3>
+            <p class="mt-2 text-[17px] leading-7 text-text2">{f.a}</p>
+          </section>
+        ))}
+      </div>
+
+      <p class="mt-10 text-[17px] leading-7 text-text2">
+        Elsewhere: {site.socials.map((s, i) => (<>{i > 0 && ", "}<a class={link} href={s.url} target="_blank" rel="me noopener noreferrer">{s.label}</a></>))}.
+        Or <a class={link} href="/contact">get in touch</a>.
+      </p>
+    </div>
+  </article>
+</Base>

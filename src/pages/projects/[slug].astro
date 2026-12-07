@@ -1,0 +1,88 @@
+---
+import Base from "../../layouts/Base.astro";
+import { site } from "../../config/site";
+export function getStaticPaths() {
+  const list = site.projects;
+  return list.map((project, i) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      number: `3.${i + 1}`,
+      prev: i > 0 ? list[i - 1] : null,
+      next: i < list.length - 1 ? list[i + 1] : null,
+    },
+  }));
+}
+const { project, number, prev, next } = Astro.props;
+import { ids } from "../../lib/schema";
+const projectLd = [
+  {
+    "@type": project.slug === "northstar" ? "CreativeWork" : "SoftwareSourceCode",
+    "@id": new URL(`/projects/${project.slug}/#project`, site.url).href,
+    name: project.title,
+    description: project.abstract,
+    url: new URL(`/projects/${project.slug}/`, site.url).href,
+    author: { "@id": ids.person },
+    creativeWorkStatus: project.status,
+    keywords: project.stack.join(", "),
+    ...(project.slug === "northstar" ? { about: { "@id": ids.company } } : {}),
+  },
+];
+const crumbs = [
+  { name: "Projects", path: "/#projects" },
+  { name: project.title, path: `/projects/${project.slug}/` },
+];
+const nav = "inline-flex min-h-11 items-center gap-2 text-[15px] text-text2 transition-colors duration-200 ease-site hover:text-ink";
+---
+<Base title={`${project.title} | Ruben Valderrama`} description={project.abstract} path={`/projects/${project.slug}`} {crumbs} jsonLd={projectLd}>
+  <article class="wrap pb-8 pt-16 md:pt-24">
+    <div class="grid gap-x-16 lg:grid-cols-[minmax(0,68ch)_minmax(0,22rem)] lg:justify-between">
+    <div>
+      <p class="font-mono text-[14px] leading-6 text-muted"><a class="-my-2.5 inline-flex min-h-11 items-center text-text2 transition-colors duration-200 ease-site hover:text-ink" href="/#projects">Projects</a> <span aria-hidden="true">/</span> {number}</p>
+      <h1 class="mt-3 font-serif text-[44px] leading-[1.08] text-ink md:text-[64px]">{project.title}</h1>
+
+      <h2 class="mt-12 border-t border-line pt-6 font-serif text-[28px] leading-9 text-ink">Abstract</h2>
+      <p class="mt-3 text-[17px] leading-7 text-text2">{project.abstract}</p>
+
+    </div>
+    <aside class="mt-10 self-start lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0" aria-label="Project details">
+      <dl class="grid grid-cols-[96px_1fr] gap-x-6 gap-y-3 border-y border-line py-6 text-[15px] leading-6">
+        <dt class="font-mono text-[14px] text-muted">Status</dt>
+        <dd class="text-ink">{project.status}</dd>
+        <dt class="font-mono text-[14px] text-muted">Stack</dt>
+        <dd class="text-ink">{project.stack.join(", ")}</dd>
+        {project.slug === "northstar" && (
+          <>
+            <dt class="font-mono text-[14px] text-muted">Links</dt>
+            <dd>
+              <a class="-my-2.5 inline-flex min-h-11 items-center text-ink underline decoration-line underline-offset-4 transition-colors duration-200 ease-site hover:decoration-ink" href={site.company.url} target="_blank" rel="noopener noreferrer">northstarclientacquisitions.com</a>
+            </dd>
+          </>
+        )}
+      </dl>
+    </aside>
+    <div>
+
+      {project.sections.map((s, i) => (
+        <section class="mt-12">
+          <p class="font-mono text-[14px] leading-6 text-muted">{number}.{i + 1}</p>
+          <h2 class="mt-1 font-serif text-[28px] leading-9 text-ink">{s.heading}</h2>
+          <p class="mt-3 text-[17px] leading-7 text-text2">{s.body}</p>
+        </section>
+      ))}
+    </div>
+    </div>
+
+    <nav aria-label="Project navigation" class="mt-16 grid gap-2 border-t border-line pt-4 md:grid-cols-2">
+      <div>
+        {prev && <a class={nav} href={`/projects/${prev.slug}`}><span class="font-mono text-[14px] text-muted">Previous project</span><span>{prev.title}</span></a>}
+      </div>
+      <div class="md:text-right">
+        {next && <a class={`${nav} md:justify-end`} href={`/projects/${next.slug}`}><span class="font-mono text-[14px] text-muted">Next project</span><span>{next.title}</span></a>}
+      </div>
+      <div class="md:col-span-2">
+        <a class={nav} href="/#projects">Back to all projects</a>
+      </div>
+    </nav>
+  </article>
+</Base>

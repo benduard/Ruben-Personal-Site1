@@ -1,0 +1,17 @@
+---
+import { site } from "../config/site";
+const year = new Date().getFullYear();
+const link = "u-draw inline-flex min-h-11 items-center text-[15px] text-text2 hover:text-ink";
+---
+<footer class="mt-24 border-t border-line">
+  <div class="wrap flex flex-col gap-2 py-8 md:flex-row md:items-center md:justify-between">
+    <p class="text-[15px] text-muted">© {year} {site.name}</p>
+    <ul class="flex flex-col md:flex-row md:gap-6">
+      {site.socials.map((s) => (
+        <li><a class={link} href={s.url} target="_blank" rel="me noopener noreferrer">{s.label}</a></li>
+      ))}
+      <li><a class={link} href="/about">About</a></li>
+      <li><a class={link} href="/privacy-policy">Privacy policy and SMS terms</a></li>
+    </ul>
+  </div>
+</footer>

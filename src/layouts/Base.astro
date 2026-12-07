@@ -1,0 +1,49 @@
+---
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "../styles/global.css";
+import Seo from "../components/Seo.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  noindex?: boolean;
+  crumbs?: { name: string; path: string }[];
+  jsonLd?: object[];
+}
+const { title, description, path, noindex, crumbs, jsonLd } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141415" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <Seo {title} {description} {path} {noindex} {crumbs} {jsonLd} />
+    <script is:inline>
+      (function () {
+        var h = document.documentElement;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        h.classList.add("motion");
+        setTimeout(function () { if (!h.dataset.motionReady) h.classList.remove("motion"); }, 3000);
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-svh flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-3 focus:text-bg">Skip to content</a>
+    <Nav />
+    <main id="main" class="flex-1"><slot /></main>
+    <Footer />
+    <script>
+      import "../scripts/motion.ts";
+    </script>
+  </body>
+</html>
