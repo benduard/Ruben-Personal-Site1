@@ -5,6 +5,7 @@
  * (spine.ts) can re-anchor to the moved end dot. No library.
  * Reduced motion: no play-in and no morphs, but adding points still works.
  */
+import { tokenise, stream } from "./stream";
 import { SEED, PLOT, X_NOW, XS, STEP, fit, curve, spread, paths, trendWord, Y, V, type P } from "../lib/fit";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -15,7 +16,19 @@ const outExpo = "cubic-bezier(0.16, 1, 0.3, 1)";
 export function initHero(): void {
   const html = document.documentElement;
   const svg = document.getElementById("w") as SVGSVGElement | null;
-  const done = () => html.classList.remove("hero-js");
+  // Name, intro and caption: split into tokens now, stream them in once the hero is shown
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const texts = reduce ? [] : Array.from(document.querySelectorAll<HTMLElement & { _tokens?: HTMLElement[] }>("#hero .hs"));
+  try {
+    texts.forEach((el) => (el._tokens = tokenise(el)));
+    if (texts.length) html.classList.add("hero-stream");
+  } catch (err) {
+    console.warn("hero: text stream skipped", err);
+  }
+  const done = () => {
+    html.classList.remove("hero-js");
+    texts.reduce<Promise<void>>((p, el, i) => p.then(() => stream(el, i === 0 ? 250 : 120)), Promise.resolve());
+  };
   if (!svg) return done();
   try {
     run(svg);
@@ -23,6 +36,8 @@ export function initHero(): void {
     console.warn("hero: interaction skipped", err);
   }
   html.classList.add("hero-boot");
+  // settle the hidden starting state first, or the fades have nothing to start from and just appear
+  void document.body.offsetWidth;
   done();
 }
 
@@ -167,7 +182,7 @@ function run(svg: SVGSVGElement) {
   /* ---------- play-in, once, on load ---------- */
   if (reduce) return;
   const copy = Array.from(document.querySelectorAll<HTMLElement>("#hero .in"));
-  copy.forEach((el, i) => (el.style.transitionDelay = `${0.35 + i * 0.07}s`));
+  copy.forEach((el, i) => (el.style.transitionDelay = `${1.2 + i * 0.1}s`)); // after the intro has streamed
   const seeds = Array.from(ptsG.querySelectorAll<SVGCircleElement>(".dpt"));
   const T0 = 350, gap = 70;
   const tDraw = T0 + seeds.length * gap;

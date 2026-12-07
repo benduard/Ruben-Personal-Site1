@@ -31,8 +31,8 @@ const gridY = [0.25, 0.5, 0.75].map((v) => Y(v));
 <section class="hero" id="hero" aria-labelledby="hero-name">
   <div class="hero-frame">
     <div class="hero-copy">
-      <h1 id="hero-name"><span class="ln"><span>Ruben</span></span><span class="ln"><span>Valderrama</span></span></h1>
-      <p class="hero-role in"><b>{site.role}</b> I founded {site.company.name}, and I graduate in {site.education.graduation}.</p>
+      <h1 id="hero-name" class="hs"><span class="ln"><span>Ruben</span></span><span class="ln"><span>Valderrama</span></span></h1>
+      <p class="hero-role hs"><b>{site.role}</b> I founded {site.company.name}, and I graduate in {site.education.graduation}.</p>
       <div class="hero-actions in">
         <a class="btn" href="/contact">Get in touch</a>
         <a class="hero-link" href="#projects"><span>See the projects</span></a>
@@ -82,7 +82,7 @@ const gridY = [0.25, 0.5, 0.75].map((v) => Y(v));
       </svg>
 
       <figcaption>
-        <span class="cap"><b>Figure 1.</b> A model learning from data, then forecasting what comes next. Points illustrative. Source: own work</span>
+        <span class="cap hs"><b>Figure 1.</b> A model learning from data, then forecasting what comes next. Points illustrative. Source: own work</span>
         <span class="ctl">
           <span class="readout" id="h-read" aria-live="polite"><span id="h-n">{m.n}</span> points, trend <span id="h-trend">{trendWord(m)}</span></span>
           <span class="hint" id="h-hint">Tap the chart to add a point</span>
@@ -180,7 +180,10 @@ const gridY = [0.25, 0.5, 0.75].map((v) => Y(v));
   }
 
   /* Pre-play state, set by the inline script only when hero.ts will run */
-  html.hero-js #hero h1 .ln > span { transform: translateY(105%); }
+  /* Name, intro and caption stream in like generated text (src/scripts/stream.ts) */
+  html.hero-js #hero .hs { opacity: 0; }
+  html.hero-stream #hero .hs .tk { opacity: 0; transition: opacity 0.22s var(--ease-site); }
+  html.hero-stream #hero .hs .tk.on { opacity: 1; }
   html.hero-js #hero .in { opacity: 0; transform: translateY(12px); }
   html.hero-js #w :is(.dpt, #h-dot) { transform: scale(0); }
   html.hero-js #w :is(.res, .fband, .now, .now-l, .ticks) { opacity: 0; }
