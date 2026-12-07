@@ -72,7 +72,8 @@ test("ac_25 colours: down is the site maroon, up is a muted green", async ({ bro
   const { context, page } = await open(browser);
   await page.mouse.move(X, LOW);
   await move(page, X, LOW, HIGH);
-  await move(page, X + 60, HIGH, LOW);
+  // a short drop, so both colours are inside the visible window of candles
+  await move(page, X + 45, HIGH, HIGH + 40, 3);
   const r = (await read(page))!;
   const ups = r.candles.filter((c) => c.up), dns = r.candles.filter((c) => !c.up);
   expect(ups.length).toBeGreaterThan(0);

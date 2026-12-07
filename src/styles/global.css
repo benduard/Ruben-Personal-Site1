@@ -196,3 +196,16 @@ html.cur-link[data-cur="flow"] .cur-mark { transform: rotate(45deg) scale(0.6); 
   transition: opacity 0.25s var(--ease-site), transform 0.35s var(--ease-site);
 }
 html.cur-named .cur-label { opacity: 1; transform: none; }
+
+/* Candle chart trailing the crosshair: green up, maroon down, muted to sit in the graphite palette.
+   Bodies and wicks are 1px tall boxes scaled to height, so a redraw is transforms only. */
+.cur { --cur-up: #6fa383; --cur-dn: var(--color-accent); }
+.cur-candles { position: absolute; left: 0; top: 0; transition: opacity 0.5s var(--ease-site); }
+html.cur-idle .cur-candles, html.cur-link .cur-candles { opacity: 0; }
+html.cur-link .cur-candles { transition-duration: 0.2s; }
+.cur-c { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.3s var(--ease-site); }
+.cur-c-body, .cur-c-wick { position: absolute; left: 0; top: 0; height: 1px; transform-origin: 0 0; }
+.cur-c-body { width: 3px; margin-left: -1.5px; }
+.cur-c-wick { width: 1px; margin-left: -0.5px; opacity: 0.7; }
+.cur-c.up :is(.cur-c-body, .cur-c-wick) { background: var(--cur-up); }
+.cur-c.dn :is(.cur-c-body, .cur-c-wick) { background: var(--cur-dn); }

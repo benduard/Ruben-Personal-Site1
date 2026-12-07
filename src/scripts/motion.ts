@@ -159,7 +159,13 @@ function setupReveals() {
   units.forEach((el) => io.observe(el));
 }
 
-/* ---------- Cursor: chart crosshair ---------- */
+/* ---------- Cursor: chart crosshair with a small candle chart trailing it ----------
+   Price is the pointer's height: every PERIOD ms of movement makes one candle (open, high,
+   low, close of the pointer's y), green when it moved up, maroon when it moved down. The newest
+   candle sits just left of the crosshair and older ones step away to the left, fainter.
+   Drawn only on pointer moves (no loop); after IDLE ms without movement the trail fades out. */
+const CANDLES = 7, PERIOD = 80, IDLE = 700, GAP = 6, NEAR = 15, SCALE = 0.5, REACH = 30;
+type Candle = { o: number; h: number; l: number; c: number; t: number; up: boolean };
 function setupCursor() {
   if (reduce || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
@@ -168,9 +174,52 @@ function setupCursor() {
   cur.setAttribute("aria-hidden", "true");
   cur.innerHTML =
     '<i class="cur-arm a1"></i><i class="cur-arm a2"></i><i class="cur-arm a3"></i><i class="cur-arm a4"></i>' +
-    '<i class="cur-mark"></i><span class="cur-label"></span>';
+    '<i class="cur-mark"></i><span class="cur-label"></span>' +
+    '<span class="cur-candles">' + '<i class="cur-c"><i class="cur-c-wick"></i><i class="cur-c-body"></i></i>'.repeat(CANDLES) + "</span>";
   const label = cur.querySelector<HTMLElement>(".cur-label")!;
+  const els = Array.from(cur.querySelectorAll<HTMLElement>(".cur-c")).map((el) => ({
+    el, wick: el.querySelector<HTMLElement>(".cur-c-wick")!, body: el.querySelector<HTMLElement>(".cur-c-body")!,
+  }));
   document.body.append(cur);
+
+  let candles: Candle[] = [];
+  let y = 0, raf = 0, idleT = 0;
+  const clampY = (v: number) => Math.max(-REACH, Math.min(REACH, v));
+  // screen offset of a price level from the pointer, compressed so the chart stays small
+  const off = (v: number) => clampY((v - y) * SCALE);
+  function tick(py: number, now: number) {
+    y = py;
+    const last = candles[candles.length - 1];
+    if (!last || now - last.t >= PERIOD) {
+      const o = last ? last.c : py;
+      candles.push({ o, h: Math.min(o, py), l: Math.max(o, py), c: py, t: now, up: last ? last.up : true });
+      if (candles.length > CANDLES) candles.shift();
+    }
+    const k = candles[candles.length - 1];
+    k.c = py;
+    k.h = Math.min(k.h, py);
+    k.l = Math.max(k.l, py);
+    if (Math.abs(k.c - k.o) >= 0.5) k.up = k.c < k.o; // screen y grows downward: moving up is a rise
+    if (!raf) raf = requestAnimationFrame(paint);
+    html.classList.remove("cur-idle");
+    clearTimeout(idleT);
+    idleT = window.setTimeout(() => { html.classList.add("cur-idle"); candles = []; }, IDLE);
+  }
+  function paint() {
+    raf = 0;
+    const n = candles.length;
+    els.forEach((d, i) => {
+      const k = candles[n - 1 - i];
+      if (!k) { d.el.style.opacity = "0"; return; }
+      const top = off(Math.min(k.o, k.c)), bot = off(Math.max(k.o, k.c));
+      const hi = off(k.h), lo = off(k.l);
+      d.el.className = k.up ? "cur-c up" : "cur-c dn";
+      d.el.style.opacity = (0.85 - i * 0.1).toFixed(2);
+      d.el.style.transform = `translate3d(${-(NEAR + i * GAP)}px, 0, 0)`;
+      d.body.style.transform = `translateY(${top.toFixed(1)}px) scaleY(${Math.max(1, bot - top).toFixed(1)})`;
+      d.wick.style.transform = `translateY(${hi.toFixed(1)}px) scaleY(${Math.max(1, lo - hi).toFixed(1)})`;
+    });
+  }
 
   const INTERACTIVE = "a, button, summary, label, select, [role='button']";
   const TEXT = "input:not([type=checkbox]):not([type=radio]), textarea";
@@ -182,6 +231,7 @@ function setupCursor() {
       if (e.pointerType !== "mouse") return;
       cur.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
       if (!seen) { seen = true; html.classList.add("cur-on"); }
+      tick(e.clientY, e.timeStamp || performance.now());
 
       const t = e.target as Element;
       const textField = t.closest?.(TEXT);
