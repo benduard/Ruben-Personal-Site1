@@ -14,9 +14,27 @@ export function getStaticPaths() {
   }));
 }
 const { project, number, prev, next } = Astro.props;
+import { ids } from "../../lib/schema";
+const projectLd = [
+  {
+    "@type": project.slug === "northstar" ? "CreativeWork" : "SoftwareSourceCode",
+    "@id": new URL(`/projects/${project.slug}/#project`, site.url).href,
+    name: project.title,
+    description: project.abstract,
+    url: new URL(`/projects/${project.slug}/`, site.url).href,
+    author: { "@id": ids.person },
+    creativeWorkStatus: project.status,
+    keywords: project.stack.join(", "),
+    ...(project.slug === "northstar" ? { about: { "@id": ids.company } } : {}),
+  },
+];
+const crumbs = [
+  { name: "Projects", path: "/#projects" },
+  { name: project.title, path: `/projects/${project.slug}/` },
+];
 const nav = "inline-flex min-h-11 items-center gap-2 text-[15px] text-text2 transition-colors duration-200 ease-site hover:text-ink";
 ---
-<Base title={`${project.title} | Ruben Valderrama`} description={project.abstract} path={`/projects/${project.slug}`}>
+<Base title={`${project.title} | Ruben Valderrama`} description={project.abstract} path={`/projects/${project.slug}`} {crumbs} jsonLd={projectLd}>
   <article class="wrap pb-8 pt-16 md:pt-24">
     <div class="grid gap-x-16 lg:grid-cols-[minmax(0,68ch)_minmax(0,22rem)] lg:justify-between">
     <div>

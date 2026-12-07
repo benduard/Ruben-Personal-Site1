@@ -3,17 +3,9 @@ import Base from "../layouts/Base.astro";
 import Hero from "../components/Hero.astro";
 import Paper from "../components/paper/Paper.astro";
 import { site } from "../config/site";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: site.name,
-  url: site.url,
-  alumniOf: { "@type": "CollegeOrUniversity", name: site.education.school },
-  sameAs: site.socials.map((s) => s.url),
-  knowsAbout: ["Economics", "AI for Business", "automation"],
-};
+/* Structured data (Person, company, site) comes from src/lib/schema.ts via Seo.astro */
 ---
-<Base title="Ruben Valderrama" description={site.description} path="/" jsonLd={jsonLd}>
+<Base title="Ruben Valderrama" description={site.description} path="/">
   <div id="paper">
     <Hero />
     <Paper />

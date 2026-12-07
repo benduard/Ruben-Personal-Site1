@@ -13,9 +13,10 @@ interface Props {
   description: string;
   path: string;
   noindex?: boolean;
-  jsonLd?: object | object[];
+  crumbs?: { name: string; path: string }[];
+  jsonLd?: object[];
 }
-const { title, description, path, noindex, jsonLd } = Astro.props;
+const { title, description, path, noindex, crumbs, jsonLd } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -24,7 +25,9 @@ const { title, description, path, noindex, jsonLd } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#141415" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <Seo {title} {description} {path} {noindex} {jsonLd} />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <Seo {title} {description} {path} {noindex} {crumbs} {jsonLd} />
     <script is:inline>
       (function () {
         var h = document.documentElement;
