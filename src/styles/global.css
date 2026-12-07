@@ -210,4 +210,3 @@ html.cur-link .cur-candles { transition-duration: 0.2s; }
 .cur-c.up :is(.cur-c-body, .cur-c-wick) { background: var(--cur-up); }
 .cur-c.dn :is(.cur-c-body, .cur-c-wick) { background: var(--cur-dn); }
 .cur-c.eq :is(.cur-c-body, .cur-c-wick) { background: rgba(237, 237, 237, 0.4); }
-html.cur-idle .cur-c { transition: none; }

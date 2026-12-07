@@ -184,12 +184,18 @@ function setupCursor() {
   document.body.append(cur);
 
   let candles: Candle[] = [];
-  let y = 0, raf = 0, idleT = 0, lastMove = 0;
+  let y = 0, raf = 0, idleT = 0, lastMove = 0, stale = false;
   const clampY = (v: number) => Math.max(-REACH, Math.min(REACH, v));
   // screen offset of a price level from the pointer, compressed so the chart stays small
   const off = (v: number) => clampY((v - y) * SCALE);
   function tick(py: number, now: number) {
     y = py;
+    // after a pause the old trail has faded with its wrapper: drop it at once so it never flashes back
+    if (stale) {
+      stale = false;
+      candles = [];
+      for (const d of els) { d.el.style.transition = "none"; d.el.style.opacity = "0"; }
+    }
     const last = candles[candles.length - 1];
     // screen y grows downward, so moving up is a rise (+1)
     const turned = !!last && last.dir !== 0 && Math.sign(last.c - py) === -last.dir && Math.abs(py - last.c) >= TURN;
@@ -213,9 +219,8 @@ function setupCursor() {
     const wait = IDLE - (performance.now() - lastMove);
     if (wait > 16) { idleT = window.setTimeout(checkIdle, wait); return; }
     idleT = 0;
-    html.classList.add("cur-idle");
-    candles = [];
-    if (!raf) raf = requestAnimationFrame(paint);
+    html.classList.add("cur-idle"); // the wrapper fades out; the candles are cleared on the next move
+    stale = true;
   }
   function paint() {
     raf = 0;
@@ -223,6 +228,7 @@ function setupCursor() {
     els.forEach((d, i) => {
       const k = candles[n - 1 - i];
       if (!k) { d.el.style.opacity = "0"; return; }
+      if (d.el.style.transition) d.el.style.transition = "";
       const top = off(Math.min(k.o, k.c)), bot = off(Math.max(k.o, k.c));
       const hi = off(k.h), lo = off(k.l);
       d.el.className = k.dir > 0 ? "cur-c up" : k.dir < 0 ? "cur-c dn" : "cur-c eq";
@@ -233,7 +239,7 @@ function setupCursor() {
     });
   }
 
-  const INTERACTIVE = "a, button, summary, label, select, [role='button']";
+  const INTERACTIVE = "a, button, summary, label, select, input[type=checkbox], input[type=radio], [role='button']";
   const TEXT = "input:not([type=checkbox]):not([type=radio]), textarea";
   let seen = false;
 
