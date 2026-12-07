@@ -71,7 +71,7 @@ const cd = candles();
         <svg viewBox="0 0 300 225" aria-hidden="true">
           <path class="ax" pathLength="1" d="M28 12 V200 H292" />
           <path class="s" pathLength="1" d="M40 38 C110 75 200 140 284 186" />
-          <path class="s" pathLength="1" d="M40 186 C110 150 200 85 284 38" style="--fd:200ms" />
+          <path class="s" pathLength="1" d="M40 186 C110 150 200 85 284 38" />
           <path class="s2" d="M28 112 H159 M159 112 V200" />
           <text x="6" y="116">P*</text><text x="132" y="216">Q*</text>
           <text x="288" y="196">D</text><text x="288" y="34">S</text>
@@ -125,8 +125,8 @@ const cd = candles();
       <div class="plot">
         <svg viewBox="0 0 300 225" aria-hidden="true">
           <path class="s" pathLength="1" d="M12 48 C62 48 74 112 112 112 M12 112 H112 M12 176 C62 176 74 112 112 112" />
-          <path class="a" pathLength="1" d="M112 112 H180" style="--fd:300ms" />
-          <path class="s" pathLength="1" d="M180 112 C204 112 208 64 236 64 M180 112 H236 M180 112 C204 112 208 160 236 160" style="--fd:500ms" />
+          <path class="a" pathLength="1" d="M112 112 H180" />
+          <path class="s" pathLength="1" d="M180 112 C204 112 208 64 236 64 M180 112 H236 M180 112 C204 112 208 160 236 160" />
           {site.hero.leadSources.map((src, i) => <text x="12" y={[38, 102, 198][i]}>{src}</text>)}
           <circle class="hot" cx="112" cy="112" r="5" />
           <text class="k" x="60" y="140">Capture</text>
@@ -134,6 +134,11 @@ const cd = candles();
           <circle class="hot" cx="242" cy="64" r="4" /><text x="252" y="68">hot</text>
           <circle class="warm" cx="242" cy="112" r="4" /><text x="252" y="116">warm</text>
           <circle class="cold" cx="242" cy="160" r="4" /><text x="252" y="164">cold</text>
+          {/* Routes a few leads take as the line approaches: source, capture, score, bin */}
+          <path class="route" d="M12 48 C62 48 74 112 112 112 H180 C204 112 208 64 236 64" />
+          <path class="route" d="M12 112 H180 C204 112 208 160 236 160" />
+          <path class="route" d="M12 176 C62 176 74 112 112 112 H236" />
+          {[0, 2, 1, 0, 2, 0].map((r) => <circle class="lead" data-route={r} cx="12" cy="112" r="3" />)}
         </svg>
         <i class="pt" style="left: 37.33%; top: 49.8%"></i>
       </div>
@@ -198,7 +203,7 @@ const cd = candles();
               <rect class={b.up ? "up" : "dn"} x={b.x - 4} y={b.y.toFixed(1)} width="8" height={b.h.toFixed(1)} />
             </>
           ))}
-          <path class="a" pathLength="1" d={cd.avg} style="--fd:500ms" />
+          <path class="a" pathLength="1" d={cd.avg} />
           <path class="s2" d={cd.hold} />
           <text x={cd.holdEnd.x - 74} y={(cd.holdEnd.c + 22).toFixed(1)}>buy-and-hold</text>
         </svg>
@@ -226,7 +231,7 @@ const cd = candles();
         <svg viewBox="0 0 300 200" aria-hidden="true">
           <path class="s" pathLength="1" d="M0 26 H300 M0 76 H300" />
           {[8, 58, 108, 158, 208, 258].map((x) => <rect x={x} y="34" width="40" height="34" class="frame" />)}
-          <path class="s" pathLength="1" d="M128 76 C128 96 56 96 56 110 M150 76 V110 M172 76 C172 96 244 96 244 110" style="--fd:300ms" />
+          <path class="s" pathLength="1" d="M128 76 C128 96 56 96 56 110 M150 76 V110 M172 76 C172 96 244 96 244 110" />
           <rect x="36" y="110" width="40" height="72" rx="4" class="clip" />
           <rect x="130" y="110" width="40" height="72" rx="4" class="clip acc" />
           <rect x="224" y="110" width="40" height="72" rx="4" class="clip" />
@@ -424,13 +429,37 @@ const cd = candles();
   #paper .fig .bar { fill: var(--color-muted); }
   #paper .fig .bar.acc { fill: var(--color-accent); }
 
-  /* Figures draw when the spine reaches their section (html.spine is set by spine.ts itself) */
-  html.spine #paper .fig :is(.s, .a, .ax) { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s var(--ease-site) var(--fd, 0ms); }
-  html.spine #paper .fig svg :is(text, circle, rect, .s2) { opacity: 0; transition: opacity 0.7s var(--ease-site) var(--fd, 300ms); }
-  html.spine #paper .ch.on .fig :is(.s, .a, .ax) { stroke-dashoffset: 0; }
-  html.spine #paper .ch.on .fig svg :is(text, circle, rect, .s2) { opacity: 1; }
+  /* Figures build piece by piece as the line approaches, scrubbed by scroll (spine.ts sets each piece's
+     progress inline). The plot starts as a close-up on the point the line passes through and settles
+     to the full view; the clip keeps the close-up inside the figure's own box. */
+  #paper .plot { clip-path: inset(-10px -48px); }
+  #paper .plot svg { will-change: transform; }
+  #paper .fig svg :is(circle, rect) { transform-box: fill-box; transform-origin: center; }
+  #paper .fig .route { fill: none; stroke: none; }
+  #paper .fig .lead { fill: var(--color-accent); opacity: 0; }
+  html.spine #paper .fig :is(.s, .a, .ax) { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  html.spine #paper .fig svg :is(text, circle:not(.lead), rect, .s2) { opacity: 0; }
   @media (prefers-reduced-motion: reduce) {
-    html.spine #paper .fig :is(.s, .a, .ax), html.spine #paper .fig svg :is(text, circle, rect, .s2) { transition: none; stroke-dashoffset: 0; opacity: 1; }
+    html.spine #paper .fig :is(.s, .a, .ax) { stroke-dashoffset: 0; }
+    html.spine #paper .fig svg :is(text, circle:not(.lead), rect, .s2) { opacity: 1; }
+    #paper .plot svg { transform: none !important; }
+  }
+
+  /* Chapter index in the left margin: which numbered part of the paper the line is in */
+  .sp-index {
+    position: fixed; z-index: 5; top: 62vh; left: calc(max(0px, (100vw - 1600px) / 2) + 14px);
+    display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none;
+    font: 400 11px/1 var(--font-mono); color: var(--color-accent); font-variant-numeric: tabular-nums;
+    opacity: 0; transform: translateY(-50%); transition: opacity 0.4s var(--ease-site);
+  }
+  html.sp-index-on .sp-index { opacity: 1; }
+  .sp-steps { display: flex; flex-direction: column; gap: 4px; }
+  .sp-steps i { display: block; width: 2px; height: 10px; background: var(--color-line); transition: background-color 0.3s var(--ease-site); }
+  .sp-steps i.on { background: var(--color-accent); }
+  .sp-num { position: relative; display: block; overflow: hidden; height: 13px; width: 16px; }
+  .sp-num > span { position: absolute; left: 0; top: 0; }
+  @media (max-width: 63.99rem) {
+    .sp-index { left: auto; right: 3px; }
   }
 
   /* Cursor guide back to the spine, with the section readout */

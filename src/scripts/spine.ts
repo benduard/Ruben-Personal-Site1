@@ -1,9 +1,11 @@
-/* The spine: the hero's chart line carried on down the whole home page.
-   It leaves the hero's final dot (#h-dot), runs down the right margin past Figure 1,
+/* The spine: the hero's forecast carried on down the whole home page.
+   It leaves the end of Figure 1's forecast (#h-dot), runs down the right margin past the figure,
    sweeps across into the chart band, then bends in wide S-curves through the key point
    of each figure. On phones it runs down the left gutter with small bends.
-   Scroll draws it; a section's figure draws when the line reaches that section.
-   No library. Reduced motion: drawn in full at once. */
+   Scroll draws it. Each figure builds piece by piece as the line approaches it, scrubbed
+   by scroll, while its plot settles from a close-up to the full view (the hero's old camera).
+   A chapter index in the margin rolls to the section the line is in.
+   No library. Reduced motion: everything drawn in full at once. */
 
 type Pt = { x: number; y: number };
 
@@ -40,7 +42,7 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
   let headPt: Pt = { x: 0, y: -1 };
   let heroEnd = 0;
   let lens: number[] = [];
-  let L = 0, drawn = 0, target = 0, releaseY = 0;
+  let L = 0, drawn = 0, target = 0;
   let anchorL: { l: number; el: SVGCircleElement }[] = [];
   let secTops: { el: HTMLElement; y: number }[] = [];
   let secBounds: { el: HTMLElement; top: number; bottom: number }[] = [];
@@ -49,29 +51,91 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
 
   const rel = (r: DOMRect, base: DOMRect) => ({ x: r.left - base.left, y: r.top - base.top });
 
-  /* Where the hero's final dot sits once the hero has finished and scrolls away with the page */
+  /* Where the forecast ends in Figure 1, and the space the line must keep clear of on its way down */
   function heroOrigin(base: DOMRect) {
-    const full = (heroSvg.dataset.full ?? "0 0 1600 1000").split(" ").map(Number);
-    const end = (heroSvg.dataset.end ?? "0 0").split(" ").map(Number);
-    const sr = heroSvg.getBoundingClientRect();
-    const k = Math.min(sr.width / full[2], sr.height / full[3]);
-    const ox = (sr.width - full[2] * k) / 2, oy = (sr.height - full[3] * k) / 2;
-    const frame = (hero.querySelector(".hero-frame") as HTMLElement) ?? hero;
-    const fr = frame.getBoundingClientRect();
-    const pinned = getComputedStyle(frame).position === "sticky" && html.classList.contains("hero-on");
-    // the frame's top (relative to #paper) once the hero track has ended
-    const hr = hero.getBoundingClientRect();
-    const frameTop = pinned ? hr.bottom - base.top - fr.height : fr.top - base.top;
-    const inFrame = (r: DOMRect) => r.top - fr.top;
+    const dot = heroSvg.querySelector("#h-dot")!.getBoundingClientRect();
     const fig = hero.querySelector("figure") as HTMLElement;
-    const cap = fig?.querySelector("figcaption")?.getBoundingClientRect();
     const figR = fig.getBoundingClientRect();
     return {
-      dot: { x: sr.left - base.left + ox + (end[0] - full[0]) * k, y: frameTop + inFrame(sr) + oy + (end[1] - full[1]) * k },
+      dot: { x: dot.left + dot.width / 2 - base.left, y: dot.top + dot.height / 2 - base.top },
       figRight: figR.right - base.left,
-      capBottom: frameTop + (cap ? inFrame(cap) + cap.height : inFrame(figR) + figR.height),
-      release: frameTop,
+      capBottom: figR.bottom - base.top,
     };
+  }
+
+  /* ---------- Figures: built piece by piece, scrubbed by the line ---------- */
+  type Part = { el: SVGElement; kind: "stroke" | "pop" | "fade" };
+  type Scene = { sec: HTMLElement; svg: SVGSVGElement; parts: Part[]; leads: { el: SVGCircleElement; route: SVGPathElement; L: number; k: number }[]; from: number; to: number; p: number };
+  const scenes: Scene[] = sections.flatMap((sec) => {
+    const fsvg = sec.querySelector<SVGSVGElement>(".fig .plot svg");
+    if (!fsvg) return [];
+    const parts: Part[] = Array.from(fsvg.querySelectorAll<SVGElement>("path, circle, rect, text"))
+      .filter((el) => !el.matches(".route, .lead"))
+      .map((el) => ({ el, kind: el.hasAttribute("pathLength") ? "stroke" : el.tagName === "circle" ? "pop" : "fade" }));
+    const routes = Array.from(fsvg.querySelectorAll<SVGPathElement>(".route"));
+    const leads = Array.from(fsvg.querySelectorAll<SVGCircleElement>(".lead")).map((el, k) => {
+      const route = routes[Number(el.dataset.route) || 0];
+      return { el, route, L: route ? route.getTotalLength() : 0, k };
+    }).filter((l) => l.route);
+    const pt = sec.querySelector<HTMLElement>(".pt");
+    if (pt) fsvg.style.transformOrigin = `${pt.style.left} ${pt.style.top}`;
+    return [{ sec, svg: fsvg, parts, leads, from: 0, to: 1, p: -1 }];
+  });
+  const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const smooth = (v: number) => v * v * (3 - 2 * v);
+  function scrub(sc: Scene, p: number) {
+    if (Math.abs(p - sc.p) < 0.001) return;
+    sc.p = p;
+    const n = sc.parts.length, g = 0.38, span = 1 / (1 + (n - 1) * g);
+    // the scene builds over the first 80% of the approach; the camera settles over all of it
+    const build = clamp01(p / 0.8);
+    sc.parts.forEach((pt, i) => {
+      const q = clamp01((build - i * g * span) / span);
+      const s = pt.el.style;
+      if (pt.kind === "stroke") s.strokeDashoffset = (1 - q).toFixed(3);
+      else {
+        s.opacity = q.toFixed(3);
+        if (pt.kind === "pop") s.transform = q >= 1 ? "" : `scale(${(0.2 + 0.8 * smooth(q)).toFixed(3)})`;
+      }
+    });
+    const cam = 1 - smooth(p);
+    sc.svg.style.transform = cam > 0.001 ? `scale(${(1 + 0.22 * cam).toFixed(4)})` : "";
+    // leads (Figure 4): travel from their source, through capture and scoring, into a bin
+    for (const ld of sc.leads) {
+      const q = clamp01((p - 0.5 - ld.k * 0.05) / 0.32);
+      const s = ld.el.style;
+      if (q <= 0 || q >= 1) { s.opacity = "0"; continue; }
+      const pt = ld.route.getPointAtLength(ld.L * q);
+      ld.el.setAttribute("cx", pt.x.toFixed(1));
+      ld.el.setAttribute("cy", pt.y.toFixed(1));
+      s.opacity = q > 0.9 ? ((1 - q) * 10).toFixed(2) : "1";
+    }
+  }
+
+  /* ---------- Chapter index in the margin (the hero's old 01 / 05 counter) ---------- */
+  const chapters = sections.filter((s) => s.id !== "contents");
+  const idx = document.createElement("div");
+  idx.className = "sp-index";
+  idx.setAttribute("aria-hidden", "true");
+  idx.innerHTML = `<span class="sp-steps">${chapters.map(() => "<i></i>").join("")}</span><span class="sp-num"><span>00</span></span>`;
+  document.body.append(idx);
+  const idxSteps = Array.from(idx.querySelectorAll("i"));
+  const idxMask = idx.querySelector<HTMLElement>(".sp-num")!;
+  let curCh = -2;
+  function setChapter(c: number) {
+    if (c === curCh) return;
+    const dir = c > curCh ? 1 : -1;
+    curCh = c;
+    html.classList.toggle("sp-index-on", c >= 0);
+    idxSteps.forEach((s, j) => s.classList.toggle("on", j <= c));
+    if (c < 0) return;
+    const old = idxMask.firstElementChild as HTMLElement | null;
+    const nu = document.createElement("span");
+    nu.textContent = String(c + 1).padStart(2, "0");
+    idxMask.append(nu);
+    if (reduce || !old) { old?.remove(); return; }
+    old.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-105 * dir}%)` }], { duration: 220, easing: "cubic-bezier(0.55, 0, 1, 0.45)" }).finished.then(() => old.remove(), () => old.remove());
+    nu.animate([{ transform: `translateY(${105 * dir}%)` }, { transform: "translateY(0)" }], { duration: 500, delay: 120, fill: "backwards", easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
   }
 
   function build() {
@@ -82,7 +146,6 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
     const o = heroOrigin(base);
-    releaseY = o.release;
     heroEnd = hero.getBoundingClientRect().bottom - base.top;
     const isDesk = desk.matches;
     const contents = paper.querySelector<HTMLElement>("#contents");
@@ -163,12 +226,23 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
       stops.append(c);
       return { l: lenAtY(p.y), el: c };
     });
-    obstacles = Array.from(paper.querySelectorAll<HTMLElement>(".fig .plot svg, figcaption, .rail p, .note :is(h2, h3, p, li, a)"))
-      .filter((el) => el.offsetParent !== null || el instanceof SVGElement)
-      .map((el) => { const r = el.getBoundingClientRect(); return { l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top }; })
+    // the plot box, not its svg: the svg is scaled up while a figure's camera settles
+    obstacles = Array.from(paper.querySelectorAll<HTMLElement>(".fig .plot, figcaption, .rail p, .note :is(h2, h3, p, li, a)"))
+      .filter((el) => el.offsetParent !== null)
+      .map((el) => { const r = el.getBoundingClientRect(); const m = el.classList.contains("plot") ? 10 : 0; return { l: r.left - base.left - m, r: r.right - base.left + m, t: r.top - base.top - m, b: r.bottom - base.top + m }; })
       .filter((o) => o.r > o.l && o.b > o.t);
     secBounds = sections.map((el) => { const r = el.getBoundingClientRect(); return { el, top: r.top - base.top, bottom: r.bottom - base.top }; });
     secTops = sections.map((el) => ({ el, y: el.getBoundingClientRect().top - base.top + (isDesk ? 100 : 60) }));
+    // each scene runs from its section's top entering the screen to the line reaching its key point
+    const vh = innerHeight;
+    for (const sc of scenes) {
+      const top = sc.sec.getBoundingClientRect().top - base.top;
+      const a = Array.from(sc.sec.querySelectorAll<HTMLElement>(isDesk ? ".pt" : ".pt-m")).find((e) => e.offsetParent !== null);
+      const ay = a ? a.getBoundingClientRect().top - base.top : top + 200;
+      sc.from = top - vh * 0.38;
+      sc.to = Math.max(sc.from + 120, ay + 20);
+      sc.p = -1;
+    }
 
     if (reduce) drawn = L;
     else drawn = Math.min(drawn, L);
@@ -197,12 +271,17 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
     head.classList.toggle("idle", drawn < 1);
     for (const a of anchorL) a.el.classList.toggle("hit", drawn >= a.l - 2);
     for (const s of secTops) if (p.y >= s.y || drawn >= L - 1) s.el.classList.add("on");
+    const hy = drawn >= L - 1 ? Infinity : p.y;
+    for (const sc of scenes) scrub(sc, reduce ? 1 : clamp01((hy - sc.from) / (sc.to - sc.from)));
+    let c = -1;
+    if (drawn > 0 && p.y > heroEnd) chapters.forEach((s, i) => { const b = secBounds.find((x) => x.el === s); if (b && p.y >= b.top - 40) c = i; });
+    setChapter(c);
   }
 
   function onScroll() {
     if (!samples.length) return;
     const base = paper.getBoundingClientRect();
-    svg.classList.toggle("released", reduce || -base.top >= releaseY - 2);
+    svg.classList.add("released");
     const y = innerHeight * 0.62 - base.top;
     target = y <= samples[0].y ? 0 : y >= samples[samples.length - 1].y ? L : lenAtY(y);
     if (reduce) target = L;
@@ -281,12 +360,8 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
   addEventListener("resize", rebuild);
   const ro2 = new ResizeObserver(rebuild);
   ro2.observe(paper);
-  const fhead = hero.querySelector(".fhead");
-  if (fhead) ro2.observe(fhead);
   ro2.observe(heroSvg);
-  // the hero switches modes (and its track height) after it boots
-  const heroState = () => ["hero-on", "hero-js", "hero-boot"].map((c) => html.classList.contains(c)).join();
-  let hs = heroState();
-  new MutationObserver(() => { const now = heroState(); if (now !== hs) { hs = now; rebuild(); } }).observe(html, { attributes: true, attributeFilter: ["class"] });
+  // a new point in Figure 1 moves the forecast's end, and the line follows it
+  addEventListener("fit:change", rebuild);
 }
 export {};

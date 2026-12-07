@@ -28,9 +28,9 @@ export const site = {
     summary:
       "Websites that book appointments, instant text-back and review requests, built on GoHighLevel for local businesses.",
   },
-  /* Hero figure copy: chapter titles and the lead-flow diagram labels (illustrative, from the approved prototype) */
+  /* Hero figure copy: the time-axis chapters of Figure 1, and the lead-flow diagram labels (illustrative) */
   hero: {
-    chapters: ["Learning how markets decide", "Putting models to work", "Building a company on it", "What I have built", "Next, your team"],
+    axis: ["Economics", "AI for Business", "Northstar", "Built", "Next"],
     leadSources: ["Maps", "Forms", "Referrals"],
   },
   role: "Economics at Texas A&M. I build lead generation and follow-up automations.",
