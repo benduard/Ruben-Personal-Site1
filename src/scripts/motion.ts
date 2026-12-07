@@ -159,13 +159,16 @@ function setupReveals() {
   units.forEach((el) => io.observe(el));
 }
 
-/* ---------- Cursor: chart crosshair with a small candle chart trailing it ----------
-   Price is the pointer's height: a candle covers up to PERIOD ms of movement (open, high, low,
-   close of the pointer's y) and a new one starts early when the direction turns. Green when it
-   moved up, maroon when it moved down, faint ink when it only moved sideways. The newest
-   candle sits just left of the crosshair and older ones step away to the left, fainter.
-   Drawn only on pointer moves (no loop); after IDLE ms without movement the trail fades out. */
-const CANDLES = 8, PERIOD = 200, IDLE = 700, TURN = 3, GAP = 6, NEAR = 15, SCALE = 0.5, REACH = 30;
+/* ---------- Cursor: the page reads as a live trading chart ----------
+   Price is the pointer's height. A candle covers up to PERIOD ms of movement (open, high, low,
+   close of the pointer's y, at true scale) and a new one starts early when the direction turns.
+   Green when it moved up, maroon when it moved down, faint ink when it only moved sideways.
+   Candles are laid out by time: the newest sits just left of the crosshair, older ones step away
+   to the left and fade, so the history runs across the page like a chart's last few seconds.
+   Faint crosshair lines span the whole viewport and a tag on the right edge shows the pointer's
+   level, as on a chart's price axis. Drawn only on pointer moves (no loop); after IDLE ms without
+   movement the candles fade out. */
+const CANDLES = 36, PERIOD = 110, IDLE = 900, TURN = 3, GAP = 9, NEAR = 14;
 type Candle = { o: number; h: number; l: number; c: number; t: number; dir: -1 | 0 | 1 };
 function setupCursor() {
   if (reduce || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -177,18 +180,23 @@ function setupCursor() {
     '<i class="cur-arm a1"></i><i class="cur-arm a2"></i><i class="cur-arm a3"></i><i class="cur-arm a4"></i>' +
     '<i class="cur-mark"></i><span class="cur-label"></span>' +
     '<span class="cur-candles">' + '<i class="cur-c"><i class="cur-c-wick"></i><i class="cur-c-body"></i></i>'.repeat(CANDLES) + "</span>";
+  const axes = document.createElement("div");
+  axes.className = "cur-axes";
+  axes.setAttribute("aria-hidden", "true");
+  axes.innerHTML = '<i class="cur-hl"></i><i class="cur-vl"></i><span class="cur-tag"></span>';
+  const hl = axes.querySelector<HTMLElement>(".cur-hl")!, vl = axes.querySelector<HTMLElement>(".cur-vl")!;
+  const tag = axes.querySelector<HTMLElement>(".cur-tag")!;
   const label = cur.querySelector<HTMLElement>(".cur-label")!;
   const els = Array.from(cur.querySelectorAll<HTMLElement>(".cur-c")).map((el) => ({
     el, wick: el.querySelector<HTMLElement>(".cur-c-wick")!, body: el.querySelector<HTMLElement>(".cur-c-body")!,
   }));
-  document.body.append(cur);
+  document.body.append(axes, cur);
 
   let candles: Candle[] = [];
-  let y = 0, raf = 0, idleT = 0, lastMove = 0, stale = false;
-  const clampY = (v: number) => Math.max(-REACH, Math.min(REACH, v));
-  // screen offset of a price level from the pointer, compressed so the chart stays small
-  const off = (v: number) => clampY((v - y) * SCALE);
-  function tick(py: number, now: number) {
+  let x = 0, y = 0, raf = 0, idleT = 0, lastMove = 0, stale = false;
+  const off = (v: number) => v - y; // screen offset of a price level from the pointer
+  function tick(px: number, py: number, now: number) {
+    x = px;
     y = py;
     // after a pause the old trail has faded with its wrapper: drop it at once so it never flashes back
     if (stale) {
@@ -232,11 +240,18 @@ function setupCursor() {
       const top = off(Math.min(k.o, k.c)), bot = off(Math.max(k.o, k.c));
       const hi = off(k.h), lo = off(k.l);
       d.el.className = k.dir > 0 ? "cur-c up" : k.dir < 0 ? "cur-c dn" : "cur-c eq";
-      d.el.style.opacity = (0.85 - i * 0.085).toFixed(3);
+      d.el.style.opacity = (0.8 * (1 - i / CANDLES) + 0.06).toFixed(3);
       d.el.style.transform = `translate3d(${-(NEAR + i * GAP)}px, 0, 0)`;
       d.body.style.transform = `translateY(${top.toFixed(1)}px) scaleY(${Math.max(1, bot - top).toFixed(1)})`;
       d.wick.style.transform = `translateY(${hi.toFixed(1)}px) scaleY(${Math.max(1, lo - hi).toFixed(1)})`;
     });
+    hl.style.transform = `translate3d(0, ${y}px, 0)`;
+    vl.style.transform = `translate3d(${x}px, 0, 0)`;
+    tag.style.transform = `translate3d(0, ${y}px, 0)`;
+    // the pointer's level on a 0-100 scale, top of the window high, like a price axis
+    tag.textContent = (100 * (1 - y / Math.max(1, innerHeight))).toFixed(2);
+    const k = candles[n - 1];
+    tag.dataset.dir = k ? (k.dir > 0 ? "up" : k.dir < 0 ? "dn" : "eq") : "eq";
   }
 
   const INTERACTIVE = "a, button, summary, label, select, input[type=checkbox], input[type=radio], [role='button']";
@@ -249,7 +264,7 @@ function setupCursor() {
       if (e.pointerType !== "mouse") return;
       cur.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
       if (!seen) { seen = true; html.classList.add("cur-on"); }
-      tick(e.clientY, performance.now());
+      tick(e.clientX, e.clientY, performance.now());
 
       const t = e.target as Element;
       const textField = t.closest?.(TEXT);

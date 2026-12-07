@@ -1,9 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 
-/* Round 4, criteria 24-29: the cursor leaves a small candle chart behind it.
+/* Round 4, criteria 24-29: the cursor leaves a candle chart behind it (criterion 26 revised to page-wide at the user's request).
    Contract: .cur .cur-candles holds .cur-c candles; each has a .cur-c-body and .cur-c-wick and a class up or dn. */
 
-type Candle = { x: number; y: number; r: number; b: number; w: number; op: number; up: boolean; color: string };
+type Candle = { x: number; y: number; r: number; b: number; w: number; op: number; up: boolean; dn: boolean; color: string };
 
 const read = (page: Page) =>
   page.evaluate(() => {
@@ -16,9 +16,10 @@ const read = (page: Page) =>
     };
     const candles = Array.from(wrap.querySelectorAll<HTMLElement>(".cur-c")).map((c) => {
       const body = c.querySelector<HTMLElement>(".cur-c-body")!;
-      const r = c.getBoundingClientRect();
       const br = body.getBoundingClientRect();
-      return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: br.width, op: vis(c), up: c.classList.contains("up"), color: getComputedStyle(body).backgroundColor };
+      const wr = c.querySelector<HTMLElement>(".cur-c-wick")!.getBoundingClientRect();
+      // the candle's drawn extent: its body and wick together
+      return { x: Math.min(br.left, wr.left), y: Math.min(br.top, wr.top), r: Math.max(br.right, wr.right), b: Math.max(br.bottom, wr.bottom), w: br.width, op: vis(c), up: c.classList.contains("up"), dn: c.classList.contains("dn"), color: getComputedStyle(body).backgroundColor };
     });
     return { trail: vis(wrap), candles, snapshot: wrap.innerHTML + "|" + wrap.getAttribute("style") + "|" + candles.map((c) => c.op.toFixed(3)).join(",") };
   });
@@ -64,7 +65,7 @@ test("ac_24 moving up forms candles, newest one is up; moving down makes it down
   expect(newest(up.candles).up, "newest is up after moving up").toBe(true);
   await move(page, X + 60, HIGH, LOW);
   const dn = (await read(page))!;
-  expect(newest(dn.candles).up, "newest is down after moving down").toBe(false);
+  expect(newest(dn.candles).dn, "newest is down after moving down").toBe(true);
   await context.close();
 });
 
@@ -74,7 +75,7 @@ test("ac_25 colours: down is the site maroon, up is a muted green", async ({ bro
   await move(page, X, LOW, HIGH);
   await move(page, X + 60, HIGH, LOW);
   const r = (await read(page))!;
-  const ups = r.candles.filter((c) => c.up), dns = r.candles.filter((c) => !c.up);
+  const ups = r.candles.filter((c) => c.up), dns = r.candles.filter((c) => c.dn);
   expect(ups.length).toBeGreaterThan(0);
   expect(dns.length).toBeGreaterThan(0);
   for (const c of dns) expect(c.color.replace(/rgba?\(([^)]*)\)/, "$1").split(",").slice(0, 3).map((v) => Math.round(+v)).join(",")).toBe("204,100,116");
@@ -87,7 +88,7 @@ test("ac_25 colours: down is the site maroon, up is a muted green", async ({ bro
   await context.close();
 });
 
-test("ac_26 subtle: few candles, faint, compact, clear of the pointer", async ({ browser }) => {
+test("ac_26 page-wide: candles at true scale run across the page, faint, clear of the pointer", async ({ browser }) => {
   const { context, page } = await open(browser);
   await page.mouse.move(X, LOW);
   // a long wiggle so the trail is at its fullest
@@ -95,19 +96,44 @@ test("ac_26 subtle: few candles, faint, compact, clear of the pointer", async ({
   const px = X + 39 * 4, py = 820 - 30;
   const r = (await read(page))!;
   const vis = visible(r.candles);
-  expect(vis.length).toBeGreaterThanOrEqual(3);
-  expect(vis.length).toBeLessThanOrEqual(8);
+  expect(vis.length).toBeGreaterThanOrEqual(10);
+  expect(vis.length).toBeLessThanOrEqual(36);
   for (const c of vis) {
     expect(c.op).toBeLessThanOrEqual(0.9);
-    expect(c.w).toBeGreaterThanOrEqual(2);
-    expect(c.w).toBeLessThanOrEqual(4);
+    expect(c.w).toBeGreaterThanOrEqual(4);
+    expect(c.w).toBeLessThanOrEqual(6);
     const hitsCentre = c.x < px + 3 && c.r > px - 3 && c.y < py + 3 && c.b > py - 3;
     expect(hitsCentre, "candle on the crosshair centre").toBe(false);
   }
   const l = Math.min(...vis.map((c) => c.x)), rt = Math.max(...vis.map((c) => c.r));
   const t = Math.min(...vis.map((c) => c.y)), b = Math.max(...vis.map((c) => c.b));
-  expect(rt - l, "trail width").toBeLessThanOrEqual(72);
-  expect(b - t, "trail height").toBeLessThanOrEqual(72);
+  expect(rt - l, "trail width").toBeGreaterThanOrEqual(150);
+  // true scale: the wiggle travels 60 px, so the candles span about that much
+  expect(b - t, "trail height").toBeGreaterThanOrEqual(50);
+  await context.close();
+});
+
+test("ac_26 page-wide: hairline crosshair spans the window, level tag on the right edge", async ({ browser }) => {
+  const { context, page } = await open(browser);
+  await page.mouse.move(300, 700);
+  await move(page, 300, 700, 600);
+  await page.waitForTimeout(100);
+  const a = await page.evaluate(() => {
+    const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+    const hl = box(".cur-axes .cur-hl"), vl = box(".cur-axes .cur-vl"), tag = box(".cur-axes .cur-tag");
+    const alpha = parseFloat((getComputedStyle(document.querySelector(".cur-axes .cur-hl")!).backgroundColor.match(/[\d.]+/g) ?? [])[3] ?? "1");
+    return { hl, vl, tag, alpha, text: document.querySelector(".cur-axes .cur-tag")!.textContent ?? "", w: innerWidth, h: innerHeight };
+  });
+  const py = 600, px = 300 + 14 * 3;
+  expect(a.hl.width).toBeGreaterThanOrEqual(a.w - 1);
+  expect(Math.abs(a.hl.top + a.hl.height / 2 - py)).toBeLessThanOrEqual(2);
+  expect(a.vl.height).toBeGreaterThanOrEqual(a.h - 1);
+  expect(Math.abs(a.vl.left + a.vl.width / 2 - px)).toBeLessThanOrEqual(2);
+  expect(a.alpha).toBeLessThanOrEqual(0.1);
+  expect(a.tag.right).toBeGreaterThanOrEqual(a.w - 1);
+  expect(Math.abs(a.tag.top + a.tag.height / 2 - py)).toBeLessThanOrEqual(3);
+  expect(a.text).toMatch(/^\d{1,3}\.\d{2}$/);
+  expect(+a.text).toBeCloseTo(100 * (1 - py / a.h), 1);
   await context.close();
 });
 

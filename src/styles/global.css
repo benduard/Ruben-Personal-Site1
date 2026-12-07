@@ -197,16 +197,39 @@ html.cur-link[data-cur="flow"] .cur-mark { transform: rotate(45deg) scale(0.6); 
 }
 html.cur-named .cur-label { opacity: 1; transform: none; }
 
-/* Candle chart trailing the crosshair: green up, maroon down, muted to sit in the graphite palette.
-   Bodies and wicks are 1px tall boxes scaled to height, so a redraw is transforms only. */
-.cur { --cur-up: #6fa383; --cur-dn: var(--color-accent); }
-.cur-candles { position: absolute; left: 0; top: 0; transition: opacity 0.5s var(--ease-site); }
+/* Candle chart trailing the crosshair at true scale: green up, maroon down, muted to sit in the
+   graphite palette. Bodies and wicks are 1px tall boxes scaled to height, so a redraw is transforms only. */
+.cur, .cur-axes { --cur-up: #6fa383; --cur-dn: var(--color-accent); }
+.cur-candles { position: absolute; left: 0; top: 0; transition: opacity 0.6s var(--ease-site); }
 html.cur-idle .cur-candles, html.cur-link .cur-candles { opacity: 0; }
 html.cur-link .cur-candles { transition-duration: 0.2s; }
 .cur-c { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.3s var(--ease-site); }
 .cur-c-body, .cur-c-wick { position: absolute; left: 0; top: 0; height: 1px; transform-origin: 0 0; }
-.cur-c-body { width: 3px; margin-left: -1.5px; }
+.cur-c-body { width: 5px; margin-left: -2.5px; }
 .cur-c-wick { width: 1px; margin-left: -0.5px; opacity: 0.7; }
 .cur-c.up :is(.cur-c-body, .cur-c-wick) { background: var(--cur-up); }
 .cur-c.dn :is(.cur-c-body, .cur-c-wick) { background: var(--cur-dn); }
 .cur-c.eq :is(.cur-c-body, .cur-c-wick) { background: rgba(237, 237, 237, 0.4); }
+
+/* Chart axes for the whole window: hairline crosshair across the page and a price tag on the right edge */
+.cur-axes { position: fixed; inset: 0; z-index: 99; pointer-events: none; opacity: 0; transition: opacity 0.3s var(--ease-site); }
+html.cur-on .cur-axes { opacity: 1; }
+html.cur-text .cur-axes { opacity: 0; }
+.cur-hl, .cur-vl { position: absolute; left: 0; top: 0; background: rgba(237, 237, 237, 0.07); }
+.cur-hl { width: 100%; height: 1px; margin-top: -0.5px; }
+.cur-vl { width: 1px; height: 100%; margin-left: -0.5px; }
+.cur-tag {
+  position: absolute;
+  right: 0; top: 0;
+  margin-top: -9px;
+  padding: 0 6px;
+  font: 400 11px/18px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border-left: 2px solid rgba(237, 237, 237, 0.4);
+  transition: border-color 0.25s var(--ease-site), opacity 0.6s var(--ease-site);
+}
+.cur-tag[data-dir="up"] { border-color: var(--cur-up); }
+.cur-tag[data-dir="dn"] { border-color: var(--cur-dn); }
+html.cur-idle .cur-tag { opacity: 0.5; }
