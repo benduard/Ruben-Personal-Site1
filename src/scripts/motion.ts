@@ -160,12 +160,13 @@ function setupReveals() {
 }
 
 /* ---------- Cursor: chart crosshair with a small candle chart trailing it ----------
-   Price is the pointer's height: every PERIOD ms of movement makes one candle (open, high,
-   low, close of the pointer's y), green when it moved up, maroon when it moved down. The newest
+   Price is the pointer's height: a candle covers up to PERIOD ms of movement (open, high, low,
+   close of the pointer's y) and a new one starts early when the direction turns. Green when it
+   moved up, maroon when it moved down, faint ink when it only moved sideways. The newest
    candle sits just left of the crosshair and older ones step away to the left, fainter.
    Drawn only on pointer moves (no loop); after IDLE ms without movement the trail fades out. */
-const CANDLES = 7, PERIOD = 80, IDLE = 700, GAP = 6, NEAR = 15, SCALE = 0.5, REACH = 30;
-type Candle = { o: number; h: number; l: number; c: number; t: number; up: boolean };
+const CANDLES = 8, PERIOD = 200, IDLE = 700, TURN = 3, GAP = 6, NEAR = 15, SCALE = 0.5, REACH = 30;
+type Candle = { o: number; h: number; l: number; c: number; t: number; dir: -1 | 0 | 1 };
 function setupCursor() {
   if (reduce || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
@@ -183,27 +184,38 @@ function setupCursor() {
   document.body.append(cur);
 
   let candles: Candle[] = [];
-  let y = 0, raf = 0, idleT = 0;
+  let y = 0, raf = 0, idleT = 0, lastMove = 0;
   const clampY = (v: number) => Math.max(-REACH, Math.min(REACH, v));
   // screen offset of a price level from the pointer, compressed so the chart stays small
   const off = (v: number) => clampY((v - y) * SCALE);
   function tick(py: number, now: number) {
     y = py;
     const last = candles[candles.length - 1];
-    if (!last || now - last.t >= PERIOD) {
+    // screen y grows downward, so moving up is a rise (+1)
+    const turned = !!last && last.dir !== 0 && Math.sign(last.c - py) === -last.dir && Math.abs(py - last.c) >= TURN;
+    if (!last || now - last.t >= PERIOD || turned) {
       const o = last ? last.c : py;
-      candles.push({ o, h: Math.min(o, py), l: Math.max(o, py), c: py, t: now, up: last ? last.up : true });
+      candles.push({ o, h: Math.min(o, py), l: Math.max(o, py), c: py, t: now, dir: 0 });
       if (candles.length > CANDLES) candles.shift();
     }
     const k = candles[candles.length - 1];
     k.c = py;
     k.h = Math.min(k.h, py);
     k.l = Math.max(k.l, py);
-    if (Math.abs(k.c - k.o) >= 0.5) k.up = k.c < k.o; // screen y grows downward: moving up is a rise
+    k.dir = Math.abs(k.c - k.o) < 0.5 ? 0 : k.c < k.o ? 1 : -1;
     if (!raf) raf = requestAnimationFrame(paint);
-    html.classList.remove("cur-idle");
-    clearTimeout(idleT);
-    idleT = window.setTimeout(() => { html.classList.add("cur-idle"); candles = []; }, IDLE);
+    lastMove = now;
+    if (html.classList.contains("cur-idle")) html.classList.remove("cur-idle");
+    if (!idleT) idleT = window.setTimeout(checkIdle, IDLE);
+  }
+  // one timer per pause, re-armed only while the pointer keeps moving
+  function checkIdle() {
+    const wait = IDLE - (performance.now() - lastMove);
+    if (wait > 16) { idleT = window.setTimeout(checkIdle, wait); return; }
+    idleT = 0;
+    html.classList.add("cur-idle");
+    candles = [];
+    if (!raf) raf = requestAnimationFrame(paint);
   }
   function paint() {
     raf = 0;
@@ -213,8 +225,8 @@ function setupCursor() {
       if (!k) { d.el.style.opacity = "0"; return; }
       const top = off(Math.min(k.o, k.c)), bot = off(Math.max(k.o, k.c));
       const hi = off(k.h), lo = off(k.l);
-      d.el.className = k.up ? "cur-c up" : "cur-c dn";
-      d.el.style.opacity = (0.85 - i * 0.1).toFixed(2);
+      d.el.className = k.dir > 0 ? "cur-c up" : k.dir < 0 ? "cur-c dn" : "cur-c eq";
+      d.el.style.opacity = (0.85 - i * 0.085).toFixed(3);
       d.el.style.transform = `translate3d(${-(NEAR + i * GAP)}px, 0, 0)`;
       d.body.style.transform = `translateY(${top.toFixed(1)}px) scaleY(${Math.max(1, bot - top).toFixed(1)})`;
       d.wick.style.transform = `translateY(${hi.toFixed(1)}px) scaleY(${Math.max(1, lo - hi).toFixed(1)})`;
@@ -231,7 +243,7 @@ function setupCursor() {
       if (e.pointerType !== "mouse") return;
       cur.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
       if (!seen) { seen = true; html.classList.add("cur-on"); }
-      tick(e.clientY, e.timeStamp || performance.now());
+      tick(e.clientY, performance.now());
 
       const t = e.target as Element;
       const textField = t.closest?.(TEXT);
