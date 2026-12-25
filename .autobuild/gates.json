@@ -1,0 +1,30 @@
+{
+  "threshold": 90,
+  "max_rounds": 6,
+  "rubric_weight": 0.4,
+  "min_criterion": 70,
+  "gate_timeout_sec": 900,
+  "acceptance_dir": "tests/acceptance",
+  "gates": [
+    {
+      "name": "build",
+      "cmd": "npm run build",
+      "weight": 2,
+      "hard": true
+    },
+    {
+      "name": "acceptance",
+      "cmd": "npx playwright test --reporter=line",
+      "weight": 3,
+      "hard": true,
+      "passed_regex": "(\\d+) passed",
+      "failed_regex": "(\\d+) failed"
+    },
+    {
+      "name": "astro-check",
+      "cmd": "npx --no-install astro check",
+      "weight": 1,
+      "hard": false
+    }
+  ]
+}

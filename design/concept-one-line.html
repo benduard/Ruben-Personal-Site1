@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototype: One Line (Ruben Valderrama)</title>
+<meta name="robots" content="noindex" />
+<link rel="stylesheet" href="/node_modules/@fontsource/instrument-serif/400.css" />
+<link rel="stylesheet" href="/node_modules/@fontsource/ibm-plex-sans/400.css" />
+<link rel="stylesheet" href="/node_modules/@fontsource/ibm-plex-sans/500.css" />
+<link rel="stylesheet" href="/node_modules/@fontsource/ibm-plex-mono/400.css" />
+<script>
+  (function () {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+  })();
+</script>
+<style>
+  /* Prototype of concept 1 "One Line" with the writing of concept 2, the flow of concept 3
+     and the tape details of concept 4. Same tokens as the live build. */
+  :root {
+    --bg: #141415; --card: #19191b; --raised: #232325;
+    --ink: #ededed; --text2: #a1a1a6; --muted: #85858b;
+    --line: rgba(237, 237, 237, 0.08); --line2: rgba(237, 237, 237, 0.16);
+    --accent: #cc6474;
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; font: 400 16px/1.6 var(--sans); }
+  a { color: inherit; }
+  .wrap { max-width: 1600px; margin: 0 auto; padding: 0 20px; }
+  @media (min-width: 64rem) { .wrap { padding: 0 48px; } }
+
+  /* ---------- Top bar ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .mark { font: 400 22px/1 var(--serif); text-decoration: none; }
+  .top nav { display: flex; gap: 28px; font-size: 15px; color: var(--text2); }
+  .top nav a { text-decoration: none; }
+  .top nav a:hover { color: var(--ink); }
+  .proto-flag { font: 400 12px/1 var(--mono); color: var(--muted); border: 1px dashed var(--line2); padding: 6px 8px; border-radius: 4px; }
+
+  /* ---------- The paper: one grid, rail | chart band | notes ---------- */
+  main { position: relative; }
+  #spine { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 1; }
+  #spine .ghost { fill: none; stroke: var(--line2); stroke-width: 1; stroke-dasharray: 2 5; }
+  #spine .ink { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
+  #spine .stop { fill: var(--bg); stroke: var(--muted); stroke-width: 1; transition: stroke .4s var(--ease), r .4s var(--ease); }
+  #spine .stop.hit { stroke: var(--ink); }
+  #spine .head { fill: var(--accent); stroke: var(--bg); stroke-width: 3; }
+
+  .ch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr) minmax(0, 500px);
+    column-gap: 48px;
+    padding: 120px 0;
+    border-top: 1px solid var(--line);
+  }
+  .ch.flush { border-top: 0; }
+  .rail { padding-top: 6px; }
+  .band { position: relative; min-height: 280px; }
+  .note { position: relative; z-index: 2; }
+
+  /* Tape entries in the left rail */
+  .tape { margin: 0; font: 400 13px/1.5 var(--mono); color: var(--muted); }
+  .tape b { display: block; font-weight: 400; color: var(--ink); }
+  .ph { color: var(--accent); border: 1px dashed rgba(204, 100, 116, .5); border-radius: 3px; padding: 0 4px; font: 400 12px/1.6 var(--mono); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+  /* Notes, written like a paper */
+  .num { margin: 0 0 8px; font: 400 15px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .note h2 { margin: 0; font: 400 44px/1.08 var(--serif); letter-spacing: -0.005em; }
+  .note h3 { margin: 0; font: 500 20px/1.3 var(--sans); }
+  .note p { margin: 18px 0 0; font-size: 17px; line-height: 1.7; color: var(--text2); max-width: 56ch; }
+  .note p strong { color: var(--ink); font-weight: 500; }
+  .note ol, .note ul { margin: 18px 0 0; padding: 0; list-style: none; }
+  .note ol li { padding: 12px 0; border-top: 1px dashed var(--line2); font-size: 15px; color: var(--text2); display: grid; grid-template-columns: 40px 1fr; }
+  .note ol li > span:first-child { font: 400 13px/1.7 var(--mono); color: var(--muted); }
+  .note ol li b { color: var(--ink); font-weight: 500; }
+  sup.fnref { font: 400 11px/0 var(--mono); color: var(--accent); margin-left: 2px; }
+.note p.fn, .fn { font-size: 13px; }
+  .fn { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.6; color: var(--muted); }
+  .fn span { font-family: var(--mono); color: var(--accent); margin-right: 6px; }
+  .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 15px; color: var(--ink); text-decoration: none; background: linear-gradient(currentColor, currentColor) left 80% / 0 1px no-repeat; transition: background-size .5s var(--ease); }
+  .more:hover { background-size: 100% 1px; }
+  .status { font: 400 13px/1 var(--mono); color: var(--muted); }
+
+  /* Figures sit in the band; the spine passes through each one's key point */
+  .fig { position: relative; margin: 0; width: min(100%, 320px); margin-left: var(--fx, 0%); }
+  .fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .fig figcaption { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .fig figcaption b { font-weight: 500; color: var(--text2); }
+  .plot { position: relative; }
+  .pt { position: absolute; width: 1px; height: 1px; }
+  .pt-m { display: none; }
+  .fig .s { fill: none; stroke: var(--text2); stroke-width: 1.25; }
+  .fig .s2 { fill: none; stroke: var(--line2); stroke-width: 1; stroke-dasharray: 3 4; }
+  .fig .a { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  .fig .ax { fill: none; stroke: var(--line2); stroke-width: 1; }
+  .fig text { font: 400 11px var(--mono); fill: var(--muted); }
+  .fig text.k { fill: var(--ink); }
+  .fig .dot { fill: var(--bg); stroke: var(--text2); stroke-width: 1.25; }
+  .fig .hot { fill: var(--accent); }
+  .fig .warm { fill: var(--bg); stroke: var(--accent); stroke-width: 1.25; }
+  .fig .cold { fill: var(--bg); stroke: var(--muted); stroke-width: 1.25; }
+  .fig .up { fill: var(--text2); }
+  .fig .dn { fill: var(--bg); stroke: var(--text2); stroke-width: 1; }
+
+  /* Figures draw when the line reaches them */
+  html.motion .fig :is(.s, .a, .ax) { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s var(--ease) var(--fd, 0ms); }
+  html.motion .fig :is(text, circle, rect, .s2) { opacity: 0; transition: opacity .7s var(--ease) var(--fd, 300ms); }
+  html.motion .ch.on .fig :is(.s, .a, .ax) { stroke-dashoffset: 0; }
+  html.motion .ch.on .fig :is(text, circle, rect, .s2) { opacity: 1; }
+
+  /* ---------- Title block (hero) ---------- */
+  .hero { padding: 56px 0 72px; }
+  .hero .titleblock { grid-column: 2 / 4; }
+  .meta { font: 400 13px/1.6 var(--mono); color: var(--muted); }
+  h1 { margin: 20px 0 0; font: 400 clamp(64px, 9vw, 148px)/0.92 var(--serif); letter-spacing: -0.01em; }
+  .role { margin: 28px 0 0; max-width: 40ch; font-size: 20px; line-height: 1.5; color: var(--text2); }
+  .role b { color: var(--ink); font-weight: 500; }
+  .axes { margin-top: 40px; display: flex; gap: 28px; flex-wrap: wrap; font: 400 13px/1.6 var(--mono); color: var(--muted); }
+  .axes span::before { content: ""; display: inline-block; width: 18px; height: 1px; background: var(--muted); vertical-align: middle; margin-right: 8px; }
+  .hero .origin { position: absolute; left: 6%; bottom: -36px; }
+  .hero .rail { align-self: end; }
+  @keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+  html.motion h1 .ln { display: block; animation: rise 1s var(--ease) both; }
+  html.motion h1 .ln + .ln { animation-delay: .08s; }
+
+  /* ---------- Correspondence + references ---------- */
+  form { display: grid; gap: 14px; margin-top: 26px; }
+  label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); font-family: var(--mono); }
+  input, select, textarea { font: 400 15px/1.4 var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--line2); border-radius: 6px; padding: 11px 12px; min-height: 44px; }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .btn { justify-self: start; min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: var(--ink); color: var(--bg); font: 500 15px var(--sans); }
+  .btn[disabled] { opacity: .55; }
+  .refs { margin: 22px 0 0; padding: 0; list-style: none; }
+  .refs li { display: block; padding: 10px 0; border-top: 1px dashed var(--line2); font-size: 15px; color: var(--text2); }
+  .refs a { color: var(--ink); }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  /* ---------- Text motion: tokens stream in, figures roll ---------- */
+  .tw { white-space: nowrap; }
+  html.motion .tokens .tk { opacity: 0; transition: opacity .22s var(--ease); }
+  html.motion .tokens .tk.on { opacity: 1; }
+  .caret { display: inline-block; position: relative; width: 0; height: .92em; vertical-align: -.12em; transition: opacity .35s var(--ease); }
+  .caret::before { content: ""; position: absolute; left: .1em; top: 0; width: .3em; height: 100%; background: var(--accent); }
+  .caret.gone { opacity: 0; }
+  html.motion .note:not(.in) { opacity: 0; }
+  html.motion .note { transition: opacity .5s var(--ease); }
+
+  /* ---------- Cursor: crosshair with a dashed guide back to the line ---------- */
+  @media (hover: hover) and (pointer: fine) {
+    html.cur-on, html.cur-on * { cursor: none; }
+    html.cur-on :is(input, textarea) { cursor: text; }
+  }
+  .cur, .guide, .readout { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: 0; transition: opacity .3s var(--ease); }
+  html.cur-on .cur { opacity: 1; }
+  html.cur-text .cur { opacity: 0; }
+  html.cur-guide .guide, html.cur-guide .readout { opacity: 1; }
+  .cur i { position: absolute; left: 0; top: 0; background: rgba(237, 237, 237, .55); transition: transform .35s var(--ease), background-color .25s var(--ease); }
+  .cur .a1, .cur .a3 { width: 1px; height: 5px; margin-left: -.5px; }
+  .cur .a2, .cur .a4 { width: 5px; height: 1px; margin-top: -.5px; }
+  .cur .a1 { transform: translateY(-10px); } .cur .a3 { transform: translateY(5px); }
+  .cur .a2 { transform: translateX(5px); } .cur .a4 { transform: translateX(-10px); }
+  html.cur-link .cur i { background: var(--accent); }
+  html.cur-link .cur .a1 { transform: translateY(-15px); } html.cur-link .cur .a3 { transform: translateY(10px); }
+  html.cur-link .cur .a2 { transform: translateX(10px); } html.cur-link .cur .a4 { transform: translateX(-15px); }
+  .cur .c { position: absolute; left: -1.5px; top: -1.5px; width: 3px; height: 3px; border-radius: 50%; background: var(--accent); }
+  .guide { height: 0; border-top: 1px dashed rgba(237, 237, 237, .22); }
+  .readout { font: 400 11px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+
+  /* ---------- Phones and tablets: the line runs down the left edge ---------- */
+  @media (max-width: 63.99rem) {
+    .ch { grid-template-columns: 28px minmax(0, 1fr); column-gap: 16px; padding: 72px 0; }
+    .rail, .band, .note, .hero .titleblock { grid-column: 2; }
+    .rail { order: 1; padding: 0 0 14px; }
+    .note { order: 2; }
+    .band { order: 3; min-height: 0; margin-top: 32px; }
+    .fig { margin-left: 0; width: 100%; max-width: 420px; }
+    .pt { display: none; }
+    .pt-m { display: block; position: absolute; left: 14px; top: 80px; width: 1px; height: 1px; }
+    .hero .pt-m { top: auto; bottom: 0; }
+    .hero .origin { display: none; }
+    .note h2 { font-size: 36px; }
+    .top nav { display: none; }
+    .hero { padding: 32px 0 56px; }
+    .hero .titleblock { order: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <a class="mark" href="#">R. Valderrama</a>
+  <nav aria-label="Main"><a href="#c3">Projects</a><a href="#">Writing</a><a href="#c6">Contact</a></nav>
+  <span class="proto-flag">Prototype · concept 1</span>
+</header>
+
+<main id="paper" class="wrap">
+  <svg id="spine" aria-hidden="true"><path class="ghost" /><path class="ink" /><g class="stops"></g><circle class="head" r="5" /></svg>
+
+  <!-- Title block -->
+  <section class="ch hero flush" data-label="Start">
+    <div class="rail"><p class="tape"><b>t₀</b>Working paper, draft</p></div>
+    <div class="titleblock note in">
+      <p class="meta">Working paper · Texas A&amp;M University · Draft, December 2026</p>
+      <h1><span class="ln">Ruben</span><span class="ln">Valderrama</span></h1>
+      <p class="role"><b>Economics at Texas A&amp;M. I build lead generation and follow-up automations.</b> This page is one line, drawn from where I started to where I am going.</p>
+      <div class="axes"><span>Down the page: time</span><span>Across the page: what I can build</span><span class="ph">[ ] = a placeholder for Ruben</span></div>
+    </div>
+    <i class="pt origin"></i><i class="pt-m"></i>
+  </section>
+
+  <!-- 1.1 Economics -->
+  <section class="ch" id="c1" data-label="Economics">
+    <div class="rail"><p class="tape"><b><span class="ph">[date]</span></b>Enrolled, B.S. Economics</p></div>
+    <div class="band">
+      <figure class="fig" style="--fx: 0%">
+        <div class="plot"><svg viewBox="0 0 320 240">
+          <path class="ax" pathLength="1" d="M30 14 V214 H306" />
+          <path class="s" pathLength="1" d="M44 40 C120 80 210 150 296 200" />
+          <path class="s" pathLength="1" d="M44 200 C120 160 210 90 296 40" style="--fd:200ms" />
+          <path class="s2" d="M30 120 H170 M170 120 V214" />
+          <text x="10" y="124">P*</text><text x="162" y="230">Q*</text>
+          <text x="300" y="206">D</text><text x="300" y="38">S</text>
+          <circle class="dot" cx="170" cy="120" r="4" />
+        </svg>
+        <i class="pt" style="left: 53.1%; top: 50%"></i></div>
+        <figcaption><b>Figure 2.</b> Two curves and the point where they meet. Source: own work</figcaption>
+      </figure>
+    </div>
+    <div class="note">
+      <p class="num" data-roll>1.1</p>
+      <h2>Learning how markets decide</h2>
+      <p>I study <strong>economics at Texas A&amp;M University</strong> and graduate in <strong>May 2027</strong>.<sup class="fnref">1</sup></p>
+      <p class="fn"><span>1</span><span class="ph">[Why economics, in your own words: a moment, a class, a person]</span></p>
+    </div>
+    <i class="pt-m"></i>
+  </section>
+
+  <!-- 1.2 AI -->
+  <section class="ch" id="c2" data-label="AI for Business">
+    <div class="rail"><p class="tape"><b><span class="ph">[date]</span></b>Minor, AI for Business</p></div>
+    <div class="band">
+      <figure class="fig" style="--fx: 10%">
+        <div class="plot"><svg viewBox="0 0 320 240">
+          <path class="s" pathLength="1" d="M160 120 L70 56 M160 120 L60 160 M160 120 L130 210 M160 120 L240 40 M160 120 L280 130 M160 120 L220 206 M70 56 L240 40 M60 160 L130 210 M280 130 L220 206" />
+          <circle class="dot" cx="70" cy="56" r="4" /><circle class="dot" cx="60" cy="160" r="4" /><circle class="dot" cx="130" cy="210" r="4" />
+          <circle class="dot" cx="240" cy="40" r="4" /><circle class="dot" cx="280" cy="130" r="4" /><circle class="dot" cx="220" cy="206" r="4" />
+          <circle class="hot" cx="160" cy="120" r="5" />
+        </svg>
+        <i class="pt" style="left: 50%; top: 50%"></i></div>
+        <figcaption><b>Figure 3.</b> A model grows out of the equilibrium point. Source: own work</figcaption>
+      </figure>
+    </div>
+    <div class="note">
+      <p class="num" data-roll>1.2</p>
+      <h2>Putting models to work</h2>
+      <p>My minor is <strong>AI for Business</strong>.<sup class="fnref">2</sup></p>
+      <p class="fn"><span>2</span><span class="ph">[What you are learning in AI right now, and how you use it]</span></p>
+    </div>
+    <i class="pt-m"></i>
+  </section>
+
+  <!-- 2 Method: Northstar, where the line becomes a flow -->
+  <section class="ch" id="c3" data-label="Northstar">
+    <div class="rail"><p class="tape"><b><span class="ph">[date]</span></b>Founded Northstar Client Acquisitions</p></div>
+    <div class="band">
+      <figure class="fig" style="--fx: 20%">
+        <div class="plot"><svg viewBox="0 0 320 240">
+          <path class="s" pathLength="1" d="M10 50 C70 50 80 120 120 120 M10 120 H120 M10 190 C70 190 80 120 120 120" />
+          <path class="a" pathLength="1" d="M120 120 H190" style="--fd:300ms" />
+          <path class="s" pathLength="1" d="M190 120 C215 120 220 70 250 70 M190 120 H250 M190 120 C215 120 220 170 250 170" style="--fd:500ms" />
+          <text x="10" y="40">Maps</text><text x="10" y="110">Forms</text><text x="10" y="210">Referrals</text>
+          <circle class="hot" cx="120" cy="120" r="5" />
+          <text class="k" x="104" y="146">Capture</text>
+          <circle class="dot" cx="190" cy="120" r="4" />
+          <text x="174" y="146">Score</text>
+          <circle class="hot" cx="256" cy="70" r="4" /><text x="266" y="74">hot</text>
+          <circle class="warm" cx="256" cy="120" r="4" /><text x="266" y="124">warm</text>
+          <circle class="cold" cx="256" cy="170" r="4" /><text x="266" y="174">cold</text>
+          <text x="10" y="236">Then: instant text-back, booked, review request</text>
+        </svg>
+        <i class="pt" style="left: 37.5%; top: 50%"></i></div>
+        <figcaption><b>Figure 4.</b> Where the line turns into a lead flow. Labels illustrative. Source: own work</figcaption>
+      </figure>
+    </div>
+    <div class="note">
+      <p class="num" data-roll>2</p>
+      <h2>Building a company on it</h2>
+      <p>I founded <strong>Northstar Client Acquisitions</strong>. It builds websites that book appointments, plus instant text-back and review requests, on GoHighLevel, for local businesses.<sup class="fnref">3</sup></p>
+      <ol>
+        <li><span>2.1</span><span><b>Lead generation.</b> Pulling local businesses from Google Maps, scoring them hot, warm or cold and sending them to GoHighLevel.</span></li>
+        <li><span>2.2</span><span><b>Follow-up automations.</b> Instant text-back and review requests that run on GoHighLevel.</span></li>
+        <li><span>2.3</span><span><b>Websites that book appointments.</b> Sites for local businesses where a visitor can book an appointment.</span></li>
+      </ol>
+      <p class="fn"><span>3</span><span class="ph">[Why you started Northstar: the problem you saw]</span></p>
+    </div>
+    <i class="pt-m"></i>
+  </section>
+
+  <!-- 3.1 Lead scraper -->
+  <section class="ch" id="c4" data-label="Lead scraper">
+    <div class="rail"><p class="tape"><b><span class="ph">[date]</span></b><span data-roll>In use</span></p></div>
+    <div class="band">
+      <figure class="fig" style="--fx: 28%">
+        <div class="plot"><svg viewBox="0 0 320 200">
+          <path class="ax" pathLength="1" d="M0 40 H320 M0 100 H320 M0 160 H320 M60 0 V200 M160 0 V200 M260 0 V200" />
+          <circle class="hot" cx="120" cy="100" r="5" /><circle class="warm" cx="70" cy="60" r="4" /><circle class="cold" cx="210" cy="50" r="4" />
+          <circle class="hot" cx="240" cy="140" r="4" /><circle class="warm" cx="40" cy="150" r="4" /><circle class="cold" cx="180" cy="170" r="4" />
+          <circle class="warm" cx="290" cy="90" r="4" /><circle class="cold" cx="100" cy="30" r="4" />
+          <text x="0" y="196">Google Maps → filter → dedupe → score → webhook</text>
+        </svg>
+        <i class="pt" style="left: 37.5%; top: 50%"></i></div>
+        <figcaption><b>Figure 5.</b> Businesses on a map, scored hot, warm or cold. Positions illustrative. Source: own work</figcaption>
+      </figure>
+    </div>
+    <div class="note">
+      <p class="num" data-roll>3.1</p>
+      <h3>GoHighLevel lead scraper</h3>
+      <p>A Python tool that pulls local businesses from Google Maps, filters and dedupes them, scores each one as hot, warm or cold, and sends the result to a GoHighLevel webhook.</p>
+      <a class="more" href="#">Read the note</a>
+    </div>
+    <i class="pt-m"></i>
+  </section>
+
+  <!-- 3.2 Backtester: the one place the trading look goes further -->
+  <section class="ch" id="c5" data-label="Backtester">
+    <div class="rail"><p class="tape"><b><span class="ph">[date]</span></b><span data-roll>Finished</span></p></div>
+    <div class="band">
+      <figure class="fig" style="--fx: 36%">
+        <div class="plot"><svg viewBox="0 0 320 200" id="candles">
+          <path class="ax" pathLength="1" d="M0 190 H320" />
+          <text x="0" y="14">Illustrative shape, not a result</text>
+        </svg>
+        <i class="pt" style="left: 25%; top: 52%"></i></div>
+        <figcaption><b>Figure 6.</b> Daily prices, a crossover and buy-and-hold, as the backtester compares them. Source: own work</figcaption>
+      </figure>
+    </div>
+    <div class="note">
+      <p class="num" data-roll>3.2</p>
+      <h3>Trading backtester</h3>
+      <p>A learning project that downloads daily prices and tests a moving-average crossover and a walk-forward machine learning model against buy-and-hold. It does not trade live.</p>
+      <a class="more" href="#">Read the note</a>
+    </div>
+    <i class="pt-m"></i>
+  </section>
+
+  <!-- 3.3 OpenClips -->
+  <section class="ch" id="c5b" data-label="OpenClips">
+    <div class="rail"><p class="tape"><b><span class="ph">[date]</span></b><span data-roll>Experiment</span></p></div>
+    <div class="band">
+      <figure class="fig" style="--fx: 40%">
+        <div class="plot"><svg viewBox="0 0 320 200">
+          <path class="s" pathLength="1" d="M0 30 H320 M0 80 H320" />
+          <rect x="10" y="38" width="44" height="34" fill="none" stroke="var(--line2)" /><rect x="64" y="38" width="44" height="34" fill="none" stroke="var(--line2)" />
+          <rect x="118" y="38" width="44" height="34" fill="none" stroke="var(--line2)" /><rect x="172" y="38" width="44" height="34" fill="none" stroke="var(--line2)" />
+          <rect x="226" y="38" width="44" height="34" fill="none" stroke="var(--line2)" /><rect x="280" y="38" width="40" height="34" fill="none" stroke="var(--line2)" />
+          <path class="s" pathLength="1" d="M140 80 C140 100 60 100 60 112 M160 80 V112 M180 80 C180 100 260 100 260 112" style="--fd:300ms" />
+          <rect x="40" y="112" width="40" height="72" rx="4" fill="none" stroke="var(--text2)" />
+          <rect x="140" y="112" width="40" height="72" rx="4" fill="none" stroke="var(--accent)" />
+          <rect x="240" y="112" width="40" height="72" rx="4" fill="none" stroke="var(--text2)" />
+          <rect x="146" y="166" width="28" height="4" fill="var(--accent)" />
+          <rect x="46" y="166" width="28" height="4" fill="var(--muted)" /><rect x="246" y="166" width="28" height="4" fill="var(--muted)" />
+        </svg>
+        <i class="pt" style="left: 18.75%; top: 74%"></i></div>
+        <figcaption><b>Figure 7.</b> One long video becomes captioned vertical clips. Source: own work</figcaption>
+      </figure>
+    </div>
+    <div class="note">
+      <p class="num" data-roll>3.3</p>
+      <h3>OpenClips experiments</h3>
+      <p>I am experimenting with an open-source tool that turns long videos into captioned vertical clips, running it and studying how it works.</p>
+      <a class="more" href="#">Read the note</a>
+    </div>
+    <i class="pt-m"></i>
+  </section>
+
+  <!-- 4 Limitations -->
+  <section class="ch" id="c5c" data-label="Limitations">
+    <div class="rail"><p class="tape"><b>Today</b>Being honest about it</p></div>
+    <div class="band"></div>
+    <div class="note">
+      <p class="num" data-roll>4</p>
+      <h2>Limitations</h2>
+      <ol>
+        <li><span>4.1</span><span>The backtester does not trade live. It is about how backtests are built and where they go wrong.</span></li>
+        <li><span>4.2</span><span>OpenClips is not my own tool. I run it and study it.</span></li>
+        <li><span>4.3</span><span><span class="ph">[Something you got wrong and what it taught you]</span></span></li>
+      </ol>
+    </div>
+    <i class="pt-m"></i>
+  </section>
+
+  <!-- 5 Future work: the forecast spread, one path per field -->
+  <section class="ch" id="c6" data-label="Next">
+    <div class="rail"><p class="tape"><b data-roll>May 2027</b>Graduating</p></div>
+    <div class="band">
+      <figure class="fig" style="--fx: 50%">
+        <div class="plot"><svg viewBox="0 0 320 240">
+          <path class="s2" d="M20 30 C90 30 150 38 200 30 M20 30 C90 60 150 90 200 96 M20 30 C90 80 150 150 200 162 M20 30 C80 100 140 200 200 228" />
+          <circle class="hot" cx="20" cy="30" r="5" />
+          <text x="208" y="34">finance</text><text x="208" y="100">AI strategy</text>
+          <text x="208" y="166">analytics</text><text x="208" y="232">consulting</text>
+        </svg>
+        <i class="pt" style="left: 6.25%; top: 12.5%"></i></div>
+        <figcaption><b>Figure 8.</b> Forecast: four paths from here. Source: own work</figcaption>
+      </figure>
+    </div>
+    <div class="note">
+      <p class="num" data-roll>5</p>
+      <h2>Future work</h2>
+      <p>I am looking for internships in <strong>finance, AI strategy, analytics and consulting</strong>. I graduate in May 2027.</p>
+      <p class="num" style="margin-top:44px">Correspondence</p>
+      <form onsubmit="return false" aria-describedby="formnote">
+        <label>Name<input name="name" autocomplete="name" /></label>
+        <label>Email<input name="email" type="email" autocomplete="email" /></label>
+        <label>What is it about<select name="type"><option>Internship</option><option>Hiring for AI or automation work</option><option>A project</option><option>Something else</option></select></label>
+        <label>Message<textarea name="message"></textarea></label>
+        <button class="btn" disabled>Send</button>
+        <p id="formnote" class="fn" style="margin:0">Prototype: this form sends nothing. Email <span class="ph">hello@rubenvalderrama.com (placeholder)</span></p>
+      </form>
+      <p class="num" style="margin-top:44px">References</p>
+      <ul class="refs">
+        <li>Valderrama, R. GitHub. <a href="https://github.com/benduard">github.com/benduard</a></li>
+        <li>Valderrama, R. LinkedIn. <a href="https://www.linkedin.com/in/ruben-valderrama-27b956328/">linkedin.com/in/ruben-valderrama</a></li>
+        <li>Valderrama, R. Instagram. <a href="https://www.instagram.com/rubsxen/">instagram.com/rubsxen</a></li>
+      </ul>
+    </div>
+    <i class="pt-m"></i>
+  </section>
+</main>
+
+<footer class="wrap"><span>© 2026 Ruben Valderrama</span><span>Prototype of concept 1, not the live site</span></footer>
+
+<script>
+(function () {
+  const html = document.documentElement;
+  const reduce = !html.classList.contains("motion");
+  const main = document.getElementById("paper");
+  const svg = document.getElementById("spine");
+  const ink = svg.querySelector(".ink"), ghost = svg.querySelector(".ghost");
+  const head = svg.querySelector(".head"), stopsG = svg.querySelector(".stops");
+  const sections = [...main.querySelectorAll(".ch")];
+
+  /* Backtester figure: deterministic candles plus two lines, an illustrative shape only */
+  (function candles() {
+    const g = document.getElementById("candles");
+    let seed = 7, p = 120, xs = [], ma = [], bh = [];
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    let out = "";
+    const walk = []; for (let i = 0; i < 22; i++) { const o = p; p = p + (rnd() - 0.38) * 14; walk.push([o, p]); }
+    const all = walk.flat(), mn = Math.min(...all), mx = Math.max(...all), Y = (v) => 175 - ((v - mn) / (mx - mn)) * 140;
+    p = 0;
+    for (let i = 0; i < 22; i++) {
+      const o = Y(walk[i][0]), c = Y(walk[i][1]);
+      const hi = Math.min(o, c) - 3 - rnd() * 6, lo = Math.max(o, c) + 3 + rnd() * 6;
+      const x = 10 + i * 14;
+      out += `<path class="ax" pathLength="1" d="M${x} ${hi.toFixed(1)} V${lo.toFixed(1)}" />`;
+      out += `<rect class="${c < o ? "up" : "dn"}" x="${x - 4}" y="${Math.min(o, c).toFixed(1)}" width="8" height="${Math.max(2, Math.abs(c - o)).toFixed(1)}" />`;
+      xs.push(x); ma.push(c);
+    }
+    const sm = ma.map((_, i) => ma.slice(Math.max(0, i - 4), i + 1).reduce((a, b) => a + b, 0) / Math.min(i + 1, 5));
+    out += `<path class="a" pathLength="1" d="M${xs.map((x, i) => `${x} ${sm[i].toFixed(1)}`).join(" L")}" style="--fd:500ms" />`;
+    out += `<path class="s2" d="M${xs[0]} ${ma[0].toFixed(1)} L${xs[xs.length - 1]} ${ma[ma.length - 1].toFixed(1)}" />`;
+    out += `<text x="${xs[xs.length - 1] - 60}" y="${(ma[ma.length - 1] + 22).toFixed(1)}">buy-and-hold</text>`;
+    g.insertAdjacentHTML("beforeend", out);
+  })();
+
+  /* ---------- The spine: one smooth path through every visible anchor ---------- */
+  let samples = [], L = 0, anchors = [], drawn = 0, target = 0;
+  function build() {
+    const mr = main.getBoundingClientRect();
+    svg.setAttribute("width", mr.width); svg.setAttribute("height", mr.height);
+    svg.setAttribute("viewBox", `0 0 ${mr.width} ${mr.height}`);
+    anchors = [...main.querySelectorAll(".pt, .pt-m")].filter((el) => el.offsetParent !== null).map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left - mr.left, y: r.top - mr.top, sec: el.closest(".ch") };
+    }).sort((a, b) => a.y - b.y);
+    if (anchors.length < 2) return;
+    let d = `M${anchors[0].x} ${anchors[0].y}`;
+    for (let i = 1; i < anchors.length; i++) {
+      const a = anchors[i - 1], b = anchors[i], k = (b.y - a.y) * 0.55;
+      d += ` C${a.x} ${a.y + k} ${b.x} ${b.y - k} ${b.x} ${b.y}`;
+    }
+    ink.setAttribute("d", d); ghost.setAttribute("d", d);
+    L = ink.getTotalLength();
+    samples = [];
+    const n = Math.ceil(L / 4);
+    for (let i = 0; i <= n; i++) { const p = ink.getPointAtLength((L * i) / n); samples.push({ l: (L * i) / n, x: p.x, y: p.y }); }
+    anchors.forEach((a) => { a.l = lengthAtY(a.y); });
+    stopsG.innerHTML = anchors.map((a, i) => `<circle class="stop" data-i="${i}" cx="${a.x}" cy="${a.y}" r="${i === 0 ? 3 : 4.5}" />`).join("");
+    ink.style.strokeDasharray = `${L} ${L}`;
+    if (reduce) { drawn = L; paint(); sections.forEach((s) => s.classList.add("on")); }
+  }
+  function lengthAtY(y) {
+    let lo = 0, hi = samples.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; samples[m].y < y ? (lo = m + 1) : (hi = m); }
+    return samples[lo].l;
+  }
+  function pointAtY(y) {
+    let lo = 0, hi = samples.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; samples[m].y < y ? (lo = m + 1) : (hi = m); }
+    return samples[lo];
+  }
+  function paint() {
+    ink.style.strokeDashoffset = String(L - drawn);
+    const p = ink.getPointAtLength(drawn);
+    head.setAttribute("cx", p.x); head.setAttribute("cy", p.y);
+    anchors.forEach((a, i) => {
+      const hit = drawn >= a.l - 2;
+      stopsG.children[i]?.classList.toggle("hit", hit);
+      if (a.sec && drawn >= a.l - 260) a.sec.classList.add("on");
+    });
+  }
+  function onScroll() {
+    if (!samples.length) return;
+    const mr = main.getBoundingClientRect();
+    const y = innerHeight * 0.62 - mr.top;
+    target = y <= samples[0].y ? 0 : y >= samples[samples.length - 1].y ? L : lengthAtY(y);
+  }
+  function loop() {
+    if (Math.abs(target - drawn) > 0.5) { drawn += (target - drawn) * 0.14; paint(); }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- Notes stream in like generated text; figures roll like a ticker ---------- */
+  function tokenise(el) {
+    const tokens = [], nodes = [];
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) nodes.push(w.currentNode);
+    for (const node of nodes) {
+      if (node.parentElement.closest(".ph, sup, [data-roll]")) continue;
+      const parts = node.nodeValue.split(/(\s+)/);
+      if (!parts.some((p) => p.trim())) continue;
+      const f = document.createDocumentFragment();
+      for (const part of parts) {
+        if (!part) continue;
+        if (!part.trim()) { f.append(part); continue; }
+        const word = document.createElement("span"); word.className = "tw";
+        for (const piece of part.length > 6 ? part.match(/.{1,4}/g) : [part]) {
+          const t = document.createElement("span"); t.className = "tk"; t.textContent = piece; word.append(t); tokens.push(t);
+        }
+        f.append(word);
+      }
+      node.replaceWith(f);
+    }
+    return tokens;
+  }
+  function stream(tokens, step) {
+    return new Promise((res) => {
+      if (!tokens.length) return res();
+      const caret = document.createElement("span"); caret.className = "caret"; caret.setAttribute("aria-hidden", "true");
+      const t0 = performance.now(); let shown = 0;
+      const f = (now) => {
+        const n = Math.min(tokens.length, Math.floor((now - t0) / step) + 1);
+        for (let i = shown; i < n; i++) tokens[i].classList.add("on");
+        if (n > shown) { tokens[n - 1].after(caret); shown = n; }
+        if (shown < tokens.length) requestAnimationFrame(f);
+        else { caret.classList.add("gone"); setTimeout(() => caret.remove(), 400); res(); }
+      };
+      requestAnimationFrame(f);
+    });
+  }
+  const LOW = "abcdefghijklmnopqrstuvwxyz";
+  function roll(el, delay) {
+    const fin = el.textContent, ch = [...fin], total = 420 + Math.min(ch.length, 16) * 14;
+    const rl = (c) => /\d/.test(c) ? String((Math.random() * 10) | 0) : /[a-z]/.test(c) ? LOW[(Math.random() * 26) | 0] : /[A-Z]/.test(c) ? LOW[(Math.random() * 26) | 0].toUpperCase() : c;
+    setTimeout(() => {
+      const t0 = performance.now(); let last = 0;
+      const f = (now) => {
+        const t = now - t0;
+        if (t >= total) { el.textContent = fin; return; }
+        if (now - last > 45) { last = now; el.textContent = ch.map((c, i) => (t > 120 + (i / ch.length) * (total - 120) ? c : rl(c))).join(""); }
+        requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    }, delay);
+  }
+  function setupText() {
+    if (reduce) { main.querySelectorAll(".note").forEach((n) => n.classList.add("in")); return; }
+    const notes = [...main.querySelectorAll(".ch:not(.hero) .note")];
+    notes.forEach((n) => {
+      n._parts = [...n.querySelectorAll("h2, h3, p:not(.num):not(.fn), li")].filter((e) => !e.parentElement.closest("li")).map((e) => ({ e, t: tokenise(e) }));
+      n.classList.add("tokens");
+    });
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        const sec = e.target.closest(".ch");
+        sec.querySelectorAll("[data-roll]").forEach((r, i) => roll(r, i * 80));
+        if (e.target.classList.contains("note")) {
+          e.target.classList.add("in");
+          e.target._parts.reduce((p, { e: el, t }) => p.then(() => stream(t, /^H/.test(el.tagName) ? 45 : Math.max(8, Math.min(24, 800 / t.length)))), Promise.resolve());
+        }
+      });
+    }, { rootMargin: "0px 0px -15% 0px", threshold: 0.1 });
+    notes.forEach((n) => io.observe(n));
+    main.querySelectorAll(".rail").forEach((r) => io.observe(r));
+  }
+
+  /* ---------- Cursor: crosshair, with a dashed guide to the line and a readout ---------- */
+  function setupCursor() {
+    if (reduce || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const cur = document.createElement("div"); cur.className = "cur"; cur.setAttribute("aria-hidden", "true");
+    cur.innerHTML = '<i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i><i class="c"></i>';
+    const guide = document.createElement("div"); guide.className = "guide";
+    const ro = document.createElement("div"); ro.className = "readout";
+    document.body.append(guide, ro, cur);
+    let seen = false;
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      cur.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      if (!seen) { seen = true; html.classList.add("cur-on"); }
+      const t = e.target;
+      html.classList.toggle("cur-text", !!t.closest?.("input, textarea"));
+      html.classList.toggle("cur-link", !!t.closest?.("a, button, select, label"));
+      // Guide from the pointer back to the line at this height, only where the line has been drawn
+      const mr = main.getBoundingClientRect(), y = e.clientY - mr.top;
+      const ok = samples.length && y > samples[0].y && y < samples[samples.length - 1].y && lengthAtY(y) <= drawn && !t.closest?.("a, button, input, select, textarea, label");
+      html.classList.toggle("cur-guide", !!ok);
+      if (ok) {
+        const p = pointAtY(y), lx = mr.left + p.x;
+        const x0 = Math.min(lx, e.clientX - 14), x1 = Math.max(lx, e.clientX + 14);
+        guide.style.transform = `translate3d(${lx < e.clientX ? lx : e.clientX + 12}px, ${e.clientY}px, 0)`;
+        guide.style.width = `${Math.max(0, Math.abs(e.clientX - lx) - 12)}px`;
+        const sec = sections.find((s) => { const r = s.getBoundingClientRect(); return e.clientY >= r.top && e.clientY < r.bottom; });
+        ro.textContent = sec?.dataset.label ?? "";
+        ro.style.transform = `translate3d(${lx + 10}px, ${e.clientY - 16}px, 0)`;
+      }
+    }, { passive: true });
+    document.addEventListener("mouseleave", () => html.classList.remove("cur-on", "cur-guide"));
+  }
+
+  const start = () => { build(); onScroll(); if (!reduce) { drawn = 0; paint(); } };
+  (document.fonts?.ready ?? Promise.resolve()).then(() => {
+    start();
+    setupText();
+    setupCursor();
+    if (!reduce) requestAnimationFrame(loop);
+  });
+  addEventListener("scroll", onScroll, { passive: true });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { build(); onScroll(); if (!reduce) paint(); }, 120); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "Ruben Valderrama",
+  "short_name": "Ruben V.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#141415",
+  "theme_color": "#141415",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/apple-touch-icon.png", "type": "image/png", "sizes": "180x180" }
+  ]
+}

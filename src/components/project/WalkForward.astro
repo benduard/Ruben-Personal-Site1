@@ -1,0 +1,39 @@
+---
+const refits = [126, 212, 298];
+---
+<figure class="mt-10 grid max-w-[33rem] items-start gap-3 @min-[30rem]:grid-cols-[20rem_1fr] @min-[30rem]:gap-5">
+  <svg viewBox="0 0 320 199" role="img" aria-labelledby="refit-title">
+    <title id="refit-title">Walk-forward refits. Each training period grows as time passes, leaving a five-day embargo before each refit. Refits are 63 trading days apart.</title>
+    <g transform="translate(0 10)">
+      <path class="training" d="M1 0 H19" />
+      <text x="26" y="4.5">Training rows</text>
+      <path class="gap" d="M144 0 H166" />
+      <text x="172" y="4.5">Embargo</text>
+      <circle cx="256" r="4" />
+      <text x="268" y="4.5">Refit</text>
+    </g>
+    {refits.map((date, i) => (
+      <g transform={`translate(0 ${52 + i * 42})`}>
+        <path class="guide" d={`M${date} 0 V${122 - i * 42}`} />
+        <path class="training" d={`M8 0 H${date - 32} M${date - 32} -5 v10`} />
+        <path class="gap" d={`M${date - 28} 0 H${date}`} />
+        <circle cx={date} r="4" />
+      </g>
+    ))}
+    <path d="M8 174 H316 l-5 -4 M316 174 l-5 4" />
+    <text x="8" y="195">Time</text>
+  </svg>
+  <figcaption class="text-[0.8125rem] leading-5 text-muted">
+    <b class="font-medium text-text2">Figure B.</b> Walk-forward refits, 63 trading days apart. Each dashed gap marks the five trading days excluded from training. Schematic, not to scale. Source: own work
+  </figcaption>
+</figure>
+
+<style>
+  svg { width: 100%; max-width: 23rem; }
+  text { font: 400 13px var(--font-mono); fill: var(--color-text2); }
+  path { fill: none; stroke: var(--color-muted); }
+  .training { stroke: var(--color-ink); stroke-width: 1.25; }
+  .gap { stroke: var(--color-accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .guide { stroke-dasharray: 3 4; opacity: 0.5; }
+  circle { fill: var(--color-accent); }
+</style>
