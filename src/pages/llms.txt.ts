@@ -15,7 +15,7 @@ export function facts(): string[] {
     `- Work: ${site.whatIDo.map((w) => w.title.toLowerCase()).join("; ")}`,
     `- Looking for: internships in ${list(site.lookingFor)}`,
     `- Website: ${site.url}`,
-    ...(site.emailIsPlaceholder ? [] : [`- Email: ${site.email}`]),
+    `- Email: ${site.email}`,
     `- Contact: ${u("/contact/")}`,
     ...site.socials.map((s) => `- ${s.label}: ${s.url}`),
   ];

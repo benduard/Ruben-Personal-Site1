@@ -51,8 +51,8 @@ export function pageGraph(opts: { path: string; title: string; description: stri
       description: `Internships in ${site.lookingFor.join(", ")}`,
     },
     sameAs: site.socials.map((s) => s.url),
+    email: `mailto:${site.email}`,
   };
-  if (!site.emailIsPlaceholder) person.email = `mailto:${site.email}`;
 
   const all = [{ name: "Home", path: "/" }, ...crumbs];
   const graph: object[] = [

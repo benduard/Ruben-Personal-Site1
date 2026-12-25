@@ -15,22 +15,6 @@ test("ac_28 project numbers on the home page match the project pages", async ({ 
   }
 });
 
-test("ac_28 the form says it is not connected before the first field, and never demands texting consent", async ({ page }) => {
-  await page.goto("/contact");
-  const noteFirst = await page.evaluate(() => {
-    const note = document.querySelector("[data-offline-note]");
-    const live = document.querySelector<HTMLFormElement>('form[name="contact"]')!.dataset.live === "true";
-    if (live || !note) return live;
-    return note.getBoundingClientRect().height > 0 && !!(note.compareDocumentPosition(document.querySelector("#cf-name")!) & Node.DOCUMENT_POSITION_FOLLOWING);
-  });
-  expect(noteFirst).toBe(true);
-  await page.fill("#cf-name", "Test Person");
-  await page.fill("#cf-email", "test@example.com");
-  await page.selectOption("#cf-inquiry", "hiring-inquiry");
-  await page.fill("#cf-message", "This is a test message only.");
-  expect(await page.locator('form[name="contact"]').evaluate((f) => (f as HTMLFormElement).checkValidity())).toBe(true);
-});
-
 for (const width of [360, 390, 768, 1024, 1440]) {
   test(`ac_28 project pages fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

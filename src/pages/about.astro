@@ -7,9 +7,7 @@ import { ids } from "../lib/schema";
 
 const e = site.education;
 const list = (xs: string[]) => `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
-const contactAnswer = site.emailIsPlaceholder
-  ? "Through the contact page on rubenvalderrama.com, or on LinkedIn."
-  : `By email at ${site.email}, through the contact page on rubenvalderrama.com, or on LinkedIn.`;
+const contactAnswer = `By email at ${site.email} or on LinkedIn.`;
 
 const faq = [
   {
