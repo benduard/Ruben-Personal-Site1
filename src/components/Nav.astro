@@ -5,11 +5,12 @@ const cta = "btn-solid inline-flex min-h-11 items-center rounded-lg bg-ink px-4 
 ---
 <header class="border-b border-line">
   <nav aria-label="Main" class="wrap flex h-16 items-center justify-between">
-    <a href="/" class="inline-flex min-h-11 items-center font-serif text-2xl text-ink">R. Valderrama</a>
-    <div class="hidden items-center gap-1 md:flex">
-      {site.nav.map((n) => <a href={n.href} class={link}>{n.label}</a>)}
-      <a href="/contact" class={`${cta} ml-3`}>Get in touch</a>
+    <!-- -ml-3 cancels the link padding so "Home" lines up with the page's left edge -->
+    <div class="-ml-3 flex items-center gap-1">
+      <a href="/" class={link}>Home</a>
+      {site.nav.map((n) => <a href={n.href} class={`${link} max-md:hidden`}>{n.label}</a>)}
     </div>
+    <a href="/contact" class={`${cta} max-md:hidden`}>Get in touch</a>
     <details class="relative md:hidden" data-menu>
       <summary class="inline-flex h-11 min-w-11 cursor-pointer list-none items-center rounded-lg border border-line px-4 text-[0.9375rem] text-ink [&::-webkit-details-marker]:hidden">Menu</summary>
       <div class="absolute right-0 top-12 z-50 flex w-56 max-w-[calc(100vw-40px)] flex-col rounded-lg border border-line bg-card p-2">
