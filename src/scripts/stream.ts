@@ -16,7 +16,7 @@ export function tokenise(el: HTMLElement): HTMLElement[] {
       if (!part) continue;
       if (!part.trim()) { frag.append(part); continue; }
       const word = document.createElement("span");
-      word.className = "tw";
+      word.className = part.length > 18 ? "tw long" : "tw";
       const pieces = part.length > 6 ? part.match(/.{1,4}/g)! : [part];
       for (const piece of pieces) {
         const t = document.createElement("span");
@@ -54,7 +54,11 @@ export function stream(el: HTMLElement & { _tokens?: HTMLElement[] }, delay: num
         if (shown < tokens.length) requestAnimationFrame(frame);
         else {
           caret.classList.add("gone");
-          setTimeout(() => caret.remove(), 400);
+          setTimeout(() => {
+            caret.remove();
+            // whole words again, so screen readers do not meet "Vald" "erra" "ma"
+            for (const w of new Set(tokens.map((t) => t.parentElement))) if (w?.classList.contains("tw")) w.textContent = w.textContent;
+          }, 400);
           resolve();
         }
       };

@@ -25,7 +25,9 @@ test("ac_4 contact form structure", async ({ page }) => {
   expect(await phone.getAttribute("required")).toBeNull();
   const consent = form.locator('input[name="smsConsent"]');
   await expect(consent).toHaveAttribute("type", "checkbox");
-  await expect(consent).toHaveAttribute("required", /.*/);
+  // Texting consent is a choice, never a condition of sending a message
+  expect(await consent.getAttribute("required")).toBeNull();
+  await expect(consent).not.toBeChecked();
   const select = form.locator('select[name="inquiryType"]');
   await expect(select).toHaveAttribute("required", /.*/);
   const values = await select.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter((v) => v !== ""));

@@ -140,7 +140,7 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
 
   function build() {
     const base = paper.getBoundingClientRect();
-    const W = base.width, H = paper.scrollHeight;
+    const W = base.width, H = paper.offsetHeight; // not scrollHeight: that counts this drawing's own old height
     svg.setAttribute("width", String(W));
     svg.setAttribute("height", String(H));
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -191,13 +191,16 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
 
     // Path: the first turn leaves the dot sideways; every other step is an S with vertical tangents
     let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    const curves: [Pt, Pt, Pt, Pt][] = [];
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i];
       if (b.y <= a.y) b.y = a.y + 1; // keep the line moving down the page
       if (b.kind === "turn") {
+        curves.push([a, { x: b.x, y: a.y }, { x: b.x, y: a.y + (b.y - a.y) * 0.35 }, b]);
         d += ` C${b.x.toFixed(1)} ${a.y.toFixed(1)} ${b.x.toFixed(1)} ${(a.y + (b.y - a.y) * 0.35).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
       } else {
         const k = (b.y - a.y) * 0.55;
+        curves.push([a, { x: a.x, y: a.y + k }, { x: b.x, y: b.y - k }, b]);
         d += ` C${a.x.toFixed(1)} ${(a.y + k).toFixed(1)} ${b.x.toFixed(1)} ${(b.y - k).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
       }
     }
@@ -206,15 +209,25 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
     L = ink.getTotalLength();
     ink.style.strokeDasharray = `${L} ${L}`;
 
-    samples = [];
-    lens = [];
-    const n = Math.ceil(L / 4);
-    for (let i = 0; i <= n; i++) {
-      const l = (L * i) / n;
-      const p = ink.getPointAtLength(l);
-      samples.push({ x: p.x, y: p.y });
-      lens.push(l);
+    // Points along the line, about 4px apart, worked out from the curves themselves:
+    // asking the browser with getPointAtLength for thousands of points froze the page
+    samples = [{ x: pts[0].x, y: pts[0].y }];
+    lens = [0];
+    let run = 0;
+    for (const [p0, p1, p2, p3] of curves) {
+      const n = Math.max(1, Math.ceil((Math.hypot(p1.x - p0.x, p1.y - p0.y) + Math.hypot(p2.x - p1.x, p2.y - p1.y) + Math.hypot(p3.x - p2.x, p3.y - p2.y)) / 4));
+      for (let i = 1; i <= n; i++) {
+        const t = i / n, u = 1 - t;
+        const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, e = t * t * t;
+        const q = { x: a * p0.x + b * p1.x + c * p2.x + e * p3.x, y: a * p0.y + b * p1.y + c * p2.y + e * p3.y };
+        const prev = samples[samples.length - 1];
+        run += Math.hypot(q.x - prev.x, q.y - prev.y);
+        samples.push(q);
+        lens.push(run);
+      }
     }
+    // match the browser's own length exactly, so the line and its head never drift apart
+    if (run > 0) lens = lens.map((l) => (l * L) / run);
 
     stops.replaceChildren();
     anchorL = pts.filter((p) => p.anchor).map((p) => {
@@ -273,8 +286,10 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
     for (const s of secTops) if (p.y >= s.y || drawn >= L - 1) s.el.classList.add("on");
     const hy = drawn >= L - 1 ? Infinity : p.y;
     for (const sc of scenes) scrub(sc, reduce ? 1 : clamp01((hy - sc.from) / (sc.to - sc.from)));
+    // reduced motion draws the whole line at once, so there the index follows the scroll position
+    const at = reduce ? innerHeight * 0.62 - paper.getBoundingClientRect().top : p.y;
     let c = -1;
-    if (drawn > 0 && p.y > heroEnd) chapters.forEach((s, i) => { const b = secBounds.find((x) => x.el === s); if (b && p.y >= b.top - 40) c = i; });
+    if (drawn > 0 && at > heroEnd) chapters.forEach((s, i) => { const b = secBounds.find((x) => x.el === s); if (b && at >= b.top - 40) c = i; });
     setChapter(c);
   }
 
@@ -297,7 +312,7 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
       raf = requestAnimationFrame(loop);
     }
   }
-  const kick = () => { onScroll(); if (!raf && !reduce) raf = requestAnimationFrame(loop); };
+  const kick = () => { onScroll(); if (!raf) raf = requestAnimationFrame(reduce ? () => { raf = 0; paint(); } : loop); };
 
   /* ---------- Cursor guide: a dashed line from the pointer back to the spine ---------- */
   function setupGuide() {
@@ -358,7 +373,10 @@ function init(paper: HTMLElement, hero: HTMLElement, heroSvg: SVGSVGElement) {
   let rt = 0;
   const rebuild = () => { clearTimeout(rt); rt = window.setTimeout(() => { build(); kick(); }, 120); };
   addEventListener("resize", rebuild);
-  const ro2 = new ResizeObserver(rebuild);
+  // the observer also fires once on observe; only a real change of size is worth a rebuild
+  const size = () => `${paper.offsetWidth}x${paper.offsetHeight} ${heroSvg.clientWidth}x${heroSvg.clientHeight}`;
+  let lastSize = size();
+  const ro2 = new ResizeObserver(() => { const s = size(); if (s !== lastSize) { lastSize = s; rebuild(); } });
   ro2.observe(paper);
   ro2.observe(heroSvg);
   // a new point in Figure 1 moves the forecast's end, and the line follows it

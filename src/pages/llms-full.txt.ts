@@ -16,7 +16,7 @@ export const GET: APIRoute = () => {
     "",
     "## About",
     "",
-    `${site.name} is an Economics student at ${e.school} (${e.degree}, minor in ${e.minor}, graduating ${e.graduation}) and the founder of ${site.company.name}. ${site.role} He is looking for internships in ${list(site.lookingFor)}.`,
+    `${site.name} is an Economics student at ${e.school} (${e.degree}, minor in ${e.minor}, graduating ${e.graduation}) and the founder of ${site.company.name}. In his words: "${site.role}" He is looking for internships in ${list(site.lookingFor)}.`,
     "",
     "## What I do",
     "",

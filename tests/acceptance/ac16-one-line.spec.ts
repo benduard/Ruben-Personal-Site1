@@ -238,16 +238,18 @@ test("ac_20 reduced motion: spine and figures finished on load", async ({ browse
   await context.close();
 });
 
-test("ac_21 story pieces and dates are null in config and shown as placeholders", async ({ page }) => {
+test("ac_21 story pieces and dates are null in config and never reach the built site", async ({ page }) => {
   const cfg = read(path.join(process.cwd(), "src", "config", "site.ts"));
   const story = cfg.slice(cfg.indexOf("story:"), cfg.indexOf("email:"));
   for (const k of ["enrolled", "minor", "founded", "leadScraper", "backtester", "openclips", "whyEconomics", "learningAI", "whyNorthstar", "gotWrong"]) {
     expect(story, k).toMatch(new RegExp(`${k}:\\s*null`));
   }
   await page.goto("/");
-  const ph = await page.locator("#paper .ph").allInnerTexts();
-  expect(ph.length).toBeGreaterThanOrEqual(10);
-  for (const t of ph) expect(t.trim().startsWith("["), t).toBe(true);
+  await expect(page.locator("#paper .ph")).toHaveCount(0);
+  const text = await page.locator("#paper").innerText();
+  expect(text).not.toMatch(/\[[^\]]*\]/);
+  // a footnote number shows only when its footnote does
+  expect(await page.locator("#paper .fnref").count()).toBe(await page.locator("#paper .fn").count());
   const rail = (await page.locator("#paper .rail").allInnerTexts()).join(" ");
   const years = rail.match(/\b(19|20)\d{2}\b/g) ?? [];
   expect(years.filter((y) => y !== "2027")).toEqual([]);

@@ -66,9 +66,9 @@ function setupReveals() {
     return;
   }
 
-  // Short leaf mono text rolls; long or nested text is left alone
+  // Short leaf mono text rolls; long or nested text and links (the email address) are left alone
   const tickers = Array.from(document.querySelectorAll<HTMLElement & { _final?: string }>(TICKER)).filter(
-    (el) => !inHero(el) && !el.closest("form, .ph") && el.children.length === 0 && (el.textContent ?? "").trim().length <= 32,
+    (el) => !inHero(el) && !el.closest("form, .ph, a") && el.children.length === 0 && (el.textContent ?? "").trim().length <= 32,
   );
   tickers.forEach((el) => (el._final = el.textContent ?? ""));
   const tickerSet = new Set<HTMLElement>(tickers);

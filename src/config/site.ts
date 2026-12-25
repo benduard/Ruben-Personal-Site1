@@ -3,6 +3,7 @@ export type NavItem = { label: string; href: string };
 export type ProjectSection = { heading: string; body: string };
 export type Project = {
   slug: string;
+  number: string;
   title: string;
   summary?: string;
   abstract: string;
@@ -67,12 +68,14 @@ export const site = {
   ] as Social[],
   nav: [
     { label: "Projects", href: "/#projects" },
+    { label: "About", href: "/about" },
     { label: "Writing", href: "/blog" },
     { label: "Contact", href: "/contact" },
   ] as NavItem[],
   projects: [
     {
       slug: "northstar",
+      number: "2",
       title: "Northstar Client Acquisitions",
       summary: "Lead generation and follow-up automations for local businesses, built on GoHighLevel.",
       abstract:
@@ -92,42 +95,69 @@ export const site = {
     },
     {
       slug: "lead-scraper",
+      number: "3.1",
       title: "GoHighLevel lead scraper",
       abstract:
-        "A Python tool that pulls local businesses from Google Maps, filters and dedupes them, scores each one as hot, warm or cold, and sends the result to a GoHighLevel webhook.",
+        "I built a Python tool that finds local businesses on Google Maps and sends new leads to GoHighLevel. Each lead comes with a score and a written reason for it.",
       stack: ["Python", "Apify or Google Places API", "GoHighLevel webhook"],
       status: "In use",
       sections: [
         {
-          heading: "What it does",
-          body: "It collects local businesses from Google Maps, using either Apify or the Google Places API. It then filters out the ones that do not fit, removes duplicates and scores each one as hot, warm or cold. The scored leads are sent to a GoHighLevel webhook.",
+          heading: "Two sources, one format",
+          body: "I can collect listings through Apify or the Google Places API. Both feed the same pipeline. It puts phone numbers into one format so differences in spacing or punctuation don’t hide a match.",
         },
         {
-          heading: "Where the leads go",
-          body: "Each scored lead is sent to a GoHighLevel webhook. GoHighLevel is also the platform the Northstar Client Acquisitions automations run on.",
+          heading: "Which businesses make the list",
+          body: "The tool drops businesses that are closed, outside the area, in the wrong trade or missing a phone number. It removes duplicates by phone number and keeps a record of leads already sent. That second check catches repeats across runs.",
+        },
+        {
+          heading: "What the score means",
+          body: "The score reflects gaps in a business’s online presence. The tool checks for a missing website, few Google reviews, a low rating or a low position on Google Maps. The written reason tells me which gaps it found for that business.",
+        },
+        {
+          heading: "Checking the list before sending",
+          body: "A dry run saves the list to a file so I can check it without sending anything. A live run sends new leads to GoHighLevel through a webhook. I can also start the cloud version from inside GoHighLevel.",
         },
       ],
     },
     {
       slug: "backtester",
+      number: "3.2",
       title: "Trading backtester",
       abstract:
-        "A learning project that downloads daily prices and tests a moving-average crossover and a walk-forward machine learning model against buy-and-hold. It does not trade live.",
+        "I tested a moving-average strategy and two machine learning models on SPY. Over the full price history, the moving-average strategy earned much less than buy-and-hold. Neither model beat buy-and-hold in the test period.",
       stack: ["Python", "pandas", "scikit-learn", "vectorbt", "pytest", "yfinance"],
       status: "Finished",
       sections: [
         {
-          heading: "What it does",
-          body: "It downloads daily prices with yfinance and compares two strategies, a moving-average crossover and a walk-forward machine learning model, against a buy-and-hold baseline.",
+          heading: "What I found",
+          body: "Over the full history, the moving-average strategy had a smaller worst drop and a better risk-adjusted return than buy-and-hold. Looking at either measure alone would have hidden the cost in total return. A single run per strategy on one ticker is too little evidence to claim an edge.",
         },
         {
-          heading: "What it is not",
-          body: "It is not a trading system. There is no live trading. It is a learning project about how backtests are built and where they go wrong.",
+          heading: "Choosing the averages",
+          body: "I chose the pair of moving averages that worked best before a split date. I used those earlier prices to warm up the averages, then judged the pair on prices after the split. It did worse than the standard 50-day and 200-day pair. That’s a sign of overfitting.",
+        },
+        {
+          heading: "When a signal can trade",
+          body: "If a signal uses today’s closing price, the trade waits until the next trading day. Every strategy gets that same delay. I used the same fees and slippage for all of them, including buy-and-hold.",
+        },
+        {
+          heading: "What the models could know",
+          body: "I used ridge regression and gradient boosting to predict the return over the next five trading days. Both models used only past prices. The inputs were trailing returns, volatility and the distance from moving averages.",
+        },
+        {
+          heading: "The five-day embargo",
+          body: "I refit the models every 63 trading days, about once a quarter. At each refit I could see yesterday’s price, but I couldn’t yet know its five-day return. I left out every row whose five-day return was still unknown. That gap is the embargo.",
+        },
+        {
+          heading: "Testing against random timing",
+          body: "I compared the 50/200 strategy and the gradient boosting model with 200 random strategies each. The random ones spent about the same share of time in the market. I couldn’t tell either result apart from random timing.",
         },
       ],
     },
     {
       slug: "openclips",
+      number: "3.3",
       title: "OpenClips experiments",
       abstract:
         "I am experimenting with an open-source tool that turns long videos into captioned vertical clips, running it and studying how it works.",

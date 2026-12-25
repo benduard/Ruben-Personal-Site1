@@ -51,9 +51,8 @@ function run(svg: SVGSVGElement) {
   const trail = $<SVGPathElement>("h-trail"), fut = $<SVGPathElement>("h-fut"), band = $<SVGPathElement>("h-band");
   const dot = $<SVGCircleElement>("h-dot"), ptsG = $<SVGGElement>("h-pts"), resG = $<SVGGElement>("h-res");
   const ghost = $<SVGGElement>("h-ghost"), nEl = $<HTMLElement>("h-n"), trendEl = $<HTMLElement>("h-trend");
-  const reset = $<HTMLButtonElement>("h-reset"), hint = $<HTMLElement>("h-hint");
+  const reset = $<HTMLButtonElement>("h-reset"), addBtn = $<HTMLButtonElement>("h-add");
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  hint.textContent = fine ? "Click the chart to add a point" : "Tap the chart to add a point";
 
   let points: P[] = SEED.map((p) => ({ ...p }));
   let model = fit(points);
@@ -155,7 +154,17 @@ function run(svg: SVGSVGElement) {
     if (q && inPlot(q)) add(q.x, q.y);
   });
 
+  // The same thing without a mouse: each press drops a point in a new spot, above then below the fit
+  let presses = 0;
+  addBtn.addEventListener("click", () => {
+    const x = PLOT.l + 20 + ((0.35 + presses * 0.618) % 1) * (X_NOW - PLOT.l - 40);
+    const lift = (PLOT.b - PLOT.t) * (0.14 + 0.08 * (presses % 3)) * (presses % 2 ? 1 : -1);
+    presses++;
+    add(x, yAt(x) + lift);
+  });
+
   reset.addEventListener("click", () => {
+    if (document.activeElement === reset) addBtn.focus(); // Reset is about to disappear
     points = SEED.map((p) => ({ ...p }));
     ptsG.querySelectorAll(".dpt.added").forEach((c) => c.remove());
     while (resG.children.length > SEED.length) resG.lastElementChild?.remove();

@@ -31,7 +31,7 @@ const gridY = [0.25, 0.5, 0.75].map((v) => Y(v));
 <section class="hero" id="hero" aria-labelledby="hero-name">
   <div class="hero-frame">
     <div class="hero-copy">
-      <h1 id="hero-name" class="hs"><span class="ln"><span>Ruben</span></span><span class="ln"><span>Valderrama</span></span></h1>
+      <h1 id="hero-name" class="hs"><span class="ln"><span>Ruben</span></span>{" "}<span class="ln"><span>Valderrama</span></span></h1>
       <p class="hero-role hs"><b>{site.role}</b> I founded {site.company.name}, and I graduate in {site.education.graduation}.</p>
       <div class="hero-actions in">
         <a class="btn" href="/contact">Get in touch</a>
@@ -85,13 +85,15 @@ const gridY = [0.25, 0.5, 0.75].map((v) => Y(v));
         <span class="cap hs"><b>Figure 1.</b> A model learning from data, then forecasting what comes next. Points illustrative. Source: own work</span>
         <span class="ctl">
           <span class="readout" id="h-read" aria-live="polite"><span id="h-n">{m.n}</span> points, trend <span id="h-trend">{trendWord(m)}</span></span>
-          <span class="hint" id="h-hint">Tap the chart to add a point</span>
+          <span class="hint"><span class="by-mouse">Click</span><span class="by-touch">Tap</span> the chart or <button type="button" class="reset" id="h-add">add a point</button></span>
           <button type="button" class="reset" id="h-reset" hidden>Reset</button>
         </span>
       </figcaption>
     </figure>
   </div>
 </section>
+
+<noscript><style is:inline>.hero-fig .hint { display: none; }</style></noscript>
 
 <script>
   import { initHero } from "../scripts/hero";
@@ -105,28 +107,28 @@ const gridY = [0.25, 0.5, 0.75].map((v) => Y(v));
     display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: center; gap: 56px;
     max-width: 1600px; margin: 0 auto; padding: 32px 48px 40px; min-height: calc(100svh - 65px);
   }
-  #hero h1 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(56px, 6.2vw, 96px); line-height: 0.98; letter-spacing: -0.02em; }
-  #hero h1 .ln { display: block; overflow: hidden; padding-bottom: 0.06em; }
+  #hero h1 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(3.5rem, 6.2vw, 6rem); line-height: 0.98; letter-spacing: -0.02em; }
+  #hero h1 .ln { display: block; overflow: visible clip; padding-bottom: 0.06em; }
   #hero h1 .ln > span { display: block; transition: transform 0.9s var(--ease-site); }
   #hero h1 .ln + .ln > span { transition-delay: 0.08s; }
-  .hero-role { margin-top: 24px; font-size: 19px; line-height: 30px; max-width: 28rem; color: var(--color-text2); }
+  .hero-role { margin-top: 24px; font-size: 1.1875rem; line-height: 1.875rem; max-width: 28rem; color: var(--color-text2); }
   .hero-role b { color: var(--color-ink); font-weight: 500; }
   .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 32px; }
   #hero .btn {
-    display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 8px;
-    background: var(--color-ink); color: var(--color-bg); text-decoration: none; font-size: 15px; font-weight: 500;
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px;
+    background: var(--color-ink); color: var(--color-bg); text-decoration: none; font-size: 0.9375rem; font-weight: 500;
     box-shadow: inset 0 1px 0 color-mix(in srgb, white 40%, transparent);
     transition: background-color 0.15s var(--ease-site), transform 0.15s var(--ease-site);
   }
   #hero .btn:hover { background: color-mix(in srgb, var(--color-ink) 60%, white); }
   #hero .btn:active { transform: scale(0.98); }
-  .hero-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text2); text-decoration: none; font-size: 15px; transition: color 0.15s var(--ease-site); }
+  .hero-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text2); text-decoration: none; font-size: 0.9375rem; transition: color 0.15s var(--ease-site); }
   .hero-link span { border-bottom: 1px solid var(--color-line); padding-bottom: 2px; transition: border-color 0.15s var(--ease-site); }
   .hero-link:hover { color: var(--color-ink); }
   .hero-link:hover span { border-color: var(--color-ink); }
   .hero-meta {
     list-style: none; padding: 16px 0 0; margin: 48px 0 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px;
-    font-size: 14px; color: var(--color-muted); border-top: 1px solid var(--color-line);
+    font-size: 0.875rem; color: var(--color-muted); border-top: 1px solid var(--color-line);
   }
   .hero-meta li { display: flex; align-items: center; min-height: 44px; }
   .hero-meta a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text2); text-decoration: none; transition: color 0.15s var(--ease-site); }
@@ -154,19 +156,24 @@ const gridY = [0.25, 0.5, 0.75].map((v) => Y(v));
   #w .ghost .gres { stroke: var(--color-accent); stroke-width: 1; stroke-dasharray: 2 3; }
   #w.hover .ghost { opacity: 1; }
 
-  .hero-fig figcaption { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--color-line); padding-top: 12px; font-size: 13px; line-height: 20px; color: var(--color-muted); }
+  .hero-fig figcaption { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--color-line); padding-top: 12px; font-size: 0.8125rem; line-height: 1.25rem; color: var(--color-muted); }
   .hero-fig figcaption b { color: var(--color-text2); font-weight: 500; }
-  .hero-fig .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; font-family: var(--font-mono); font-size: 12px; }
+  .hero-fig .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; font-family: var(--font-mono); font-size: 0.75rem; }
   .hero-fig .readout { color: var(--color-text2); font-variant-numeric: tabular-nums; }
   .hero-fig .reset { display: inline-flex; align-items: center; min-height: 44px; padding: 0; margin: -12px 0; border: 0; background: none; color: var(--color-text2); font: inherit; text-decoration: underline; text-decoration-color: var(--color-line); text-underline-offset: 4px; cursor: pointer; }
   .hero-fig .reset:hover { color: var(--color-ink); }
   .hero-fig .reset[hidden] { display: none; }
+  .hero-fig .by-mouse { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .hero-fig .by-mouse { display: inline; }
+    .hero-fig .by-touch { display: none; }
+  }
 
   /* Phones and tablets: name first, then the figure; still about one screen */
   @media (max-width: 63.99rem) {
     .hero-frame { display: flex; flex-direction: column; align-items: stretch; gap: 28px; padding: 28px 20px 24px; min-height: 0; }
-    #hero h1 { font-size: 44px; }
-    .hero-role { margin-top: 16px; font-size: 17px; line-height: 27px; }
+    #hero h1 { font-size: 2.75rem; }
+    .hero-role { margin-top: 16px; font-size: 1.0625rem; line-height: 1.6875rem; }
     .hero-actions { margin-top: 20px; }
     .hero-meta { margin-top: 20px; padding-top: 4px; }
     .hero-fig { order: 0; }
