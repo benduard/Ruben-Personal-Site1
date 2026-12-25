@@ -58,9 +58,7 @@ export const site = {
       gotWrong: null as string | null,
     },
   },
-  email: "hello@rubenvalderrama.com",
-  emailIsPlaceholder: true,
-  formLive: false,
+  email: "rubenvalderrama005@gmail.com",
   socials: [
     { label: "GitHub", url: "https://github.com/benduard" },
     { label: "LinkedIn", url: "https://www.linkedin.com/in/ruben-valderrama-27b956328/" },

@@ -152,7 +152,7 @@ test("ac_27 the trail fades out and holds still when the mouse stops", async ({ 
   await context.close();
 });
 
-test("ac_28 over a link the trail hides and the arms turn maroon; over a text field the cursor hides", async ({ browser }) => {
+test("ac_28 over a link the trail hides and the arms turn maroon", async ({ browser }) => {
   const { context, page } = await open(browser);
   await page.mouse.move(X, LOW);
   await move(page, X, LOW, HIGH);
@@ -163,19 +163,6 @@ test("ac_28 over a link the trail hides and the arms turn maroon; over a text fi
   expect(r.trail, "trail hidden over a link").toBeLessThan(0.05);
   const arm = await page.evaluate(() => getComputedStyle(document.querySelector(".cur .cur-arm")!).backgroundColor);
   expect(arm).toBe("rgb(204, 100, 116)");
-
-  await page.goto("/contact");
-  await page.waitForTimeout(800);
-  const input = page.locator("form input[type=text], form input[type=email], form textarea").first();
-  const ib = (await input.boundingBox())!;
-  await page.mouse.move(ib.x + 20, ib.y + ib.height / 2, { steps: 4 });
-  await page.waitForTimeout(450);
-  const t = await page.evaluate(() => {
-    const cur = document.querySelector<HTMLElement>(".cur");
-    return { op: cur ? parseFloat(getComputedStyle(cur).opacity) : 0 };
-  });
-  expect(t.op, "custom cursor hidden over a text field").toBeLessThan(0.05);
-  expect(await input.evaluate((e) => getComputedStyle(e).cursor)).toBe("text");
   await context.close();
 });
 

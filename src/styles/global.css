@@ -252,7 +252,5 @@ html.cur-idle .cur-tag { opacity: 0.5; }
     --color-line: GrayText;
   }
   html #paper .fig :is(.s2, .ax, .frame) { stroke: GrayText; }
-  #cf-consent:focus-visible + span { outline: 2px solid Highlight; outline-offset: 2px; }
-  .cf-check { stroke: CanvasText; }
   :is(.btn-solid, #hero .btn, #paper .btn-ink) { border: 1px solid ButtonText; }
 }
