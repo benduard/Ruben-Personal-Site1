@@ -108,10 +108,9 @@ test("ac_8 no colored glow shadows", () => {
   expect(bad).toEqual([]);
 });
 
-test("ac_8 backdrop blur only in the Liquid Glass nav", () => {
+test("ac_8 no backdrop-filter / backdrop-blur", () => {
   const re = /backdrop-filter|backdrop-blur|-webkit-backdrop/i;
-  const nav = ["Nav.astro", "nav.ts"].map((f) => path.sep + f);
-  expect(scan(srcFiles().filter((f) => !nav.some((n) => f.endsWith(n))), re)).toEqual([]);
+  expect([...scan(srcFiles(), re), ...scan(distFiles(), re, true)]).toEqual([]);
 });
 
 test("ac_8 no emoji and no exclamation marks in visible built text", () => {
