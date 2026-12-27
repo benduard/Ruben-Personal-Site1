@@ -67,7 +67,6 @@ export const site = {
   nav: [
     { label: "Projects", href: "/#projects" },
     { label: "About", href: "/about" },
-    { label: "Writing", href: "/blog" },
     { label: "Contact", href: "/contact" },
   ] as NavItem[],
   projects: [

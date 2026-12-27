@@ -47,7 +47,7 @@ test("ac_14 /, /contact, /privacy-policy return 200", async ({ request }) => {
   }
 });
 
-test("ac_14 nav on every page has Projects, Writing, Contact and Get in touch", async ({ browser }) => {
+test("ac_14 nav on every page has Home, Projects, About and Contact, and no Writing or Get in touch", async ({ browser }) => {
   test.setTimeout(120_000);
   const context = await browser.newContext({ viewport: VIEWPORTS.desktop });
   const problems: string[] = [];
@@ -55,13 +55,9 @@ test("ac_14 nav on every page has Projects, Writing, Contact and Get in touch", 
     const page = await context.newPage();
     await page.goto(url);
     const nav = page.locator("nav").first();
-    for (const label of ["Projects", "Writing", "Contact"]) {
-      const n = await page.locator("nav a, header a").filter({ hasText: new RegExp(`^\s*${label}\s*$`) }).count();
-      if (n < 1) problems.push(`${url}: nav missing ${label}`);
-    }
     if ((await nav.count()) < 1) problems.push(`${url}: no nav element`);
-    const cta = await page.getByText("Get in touch").count();
-    if (cta < 1) problems.push(`${url}: no "Get in touch"`);
+    const labels = (await page.locator("header a").allInnerTexts()).map((t) => t.trim()).join(", ");
+    if (labels !== "Home, Projects, About, Contact") problems.push(`${url}: nav is "${labels}"`);
     await page.close();
   }
   await context.close();
