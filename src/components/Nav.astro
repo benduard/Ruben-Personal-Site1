@@ -1,25 +1,44 @@
 ---
 import { site } from "../config/site";
-const link = "inline-flex min-h-11 items-center px-3 text-[0.9375rem] text-text2 transition-colors duration-200 ease-site hover:text-ink";
-const cta = "btn-solid inline-flex min-h-11 items-center rounded-lg bg-ink px-4 text-[0.9375rem] font-medium text-bg";
+
+/* Which link belongs to this page: project pages light up "Projects" */
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isHere = (href: string) =>
+  href === "/#projects" ? path.startsWith("/projects") : href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
+const links = [{ label: "Home", href: "/" }, ...site.nav];
 ---
-<header class="border-b border-line">
-  <nav aria-label="Main" class="wrap flex h-16 items-center justify-between">
-    {/* Pulls "Home" to the left edge; fixed px so doubled text size cannot push it off screen */}
-    <div class="-ml-[12px] flex items-center gap-1">
-      <a href="/" class={link}>Home</a>
-      {site.nav.map((n) => <a href={n.href} class={`${link} max-md:hidden`}>{n.label}</a>)}
-    </div>
-    <a href="/contact" class={`${cta} max-md:hidden`}>Get in touch</a>
-    <details class="relative md:hidden" data-menu>
-      <summary class="inline-flex h-11 min-w-11 cursor-pointer list-none items-center rounded-lg border border-line px-4 text-[0.9375rem] text-ink [&::-webkit-details-marker]:hidden">Menu</summary>
-      <div class="absolute right-0 top-12 z-50 flex w-56 max-w-[calc(100vw-40px)] flex-col rounded-lg border border-line bg-card p-2">
-        {site.nav.map((n) => <a href={n.href} class={link}>{n.label}</a>)}
-        <a href="/contact" class={`${cta} mt-2 justify-center`}>Get in touch</a>
+<header class="lg-head" data-nav>
+  <nav aria-label="Main" class="wrap lg-row">
+    <div class="lg-bar" data-bar>
+      <span class="lg-glass" aria-hidden="true" data-glass></span>
+      <div class="lg-links" data-links data-path={path}>
+        <span class="lg-lens" aria-hidden="true" data-lens></span>
+        {links.map((n, i) => (
+          <a href={n.href} class:list={["lg-link", { "lg-wide": i > 0 }]} aria-current={isHere(n.href) ? "page" : undefined} data-on={isHere(n.href) ? "" : undefined}>{n.label}</a>
+        ))}
       </div>
-    </details>
+      <a href="/contact" class="btn-solid lg-cta lg-wide">Get in touch</a>
+      <details class="lg-menu" data-menu>
+        <summary class="lg-toggle"><span class="lg-burger" aria-hidden="true"></span>Menu</summary>
+        <div class="lg-sheet">
+          {site.nav.map((n) => <a href={n.href} class="lg-item" aria-current={isHere(n.href) ? "page" : undefined}>{n.label}</a>)}
+          <a href="/contact" class="btn-solid lg-cta">Get in touch</a>
+        </div>
+      </details>
+    </div>
   </nav>
+  <!-- Bends what is behind the bar's rim, like the edge of a lens. nav.ts draws its map. -->
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <filter id="lg-refract" x="0" y="0" width="0" height="0" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feImage x="0" y="0" width="0" height="0" preserveAspectRatio="none" result="map"></feImage>
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="36" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+  </svg>
 </header>
+
+<script>
+  import "../scripts/nav.ts";
+</script>
 
 <script is:inline>
   /* Close the phone menu after a link tap, on Escape and on a tap outside it */
@@ -31,3 +50,117 @@ const cta = "btn-solid inline-flex min-h-11 items-center rounded-lg bg-ink px-4 
     document.addEventListener("click", function (e) { if (m.open && !m.contains(e.target)) m.open = false; });
   })();
 </script>
+
+<style>
+  /* Liquid Glass bar. It floats over the page: the header keeps its old height, the capsule does the looking. */
+  .lg-head { position: sticky; top: 0; z-index: 40; padding: 10px 0 3px; pointer-events: none; }
+  .lg-row { display: flex; justify-content: center; }
+  .lg-bar {
+    position: relative; z-index: 0; pointer-events: auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; padding: 4px; border-radius: 999px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.3);
+    transition: box-shadow 0.3s var(--ease-site);
+  }
+  @media (min-width: 48rem) { .lg-bar { width: auto; } }
+  .lg-head[data-scrolled] .lg-bar { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.46), 0 2px 6px rgba(0, 0, 0, 0.34); }
+
+  /* The material is its own layer, so the phone menu can blur the page too */
+  .lg-glass {
+    position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    --tint: rgba(44, 44, 48, 0.5);
+    background:
+      radial-gradient(180px circle at var(--mx, 50%) var(--my, -60%), rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 70%),
+      var(--tint);
+    --frost: blur(14px) saturate(180%);
+    backdrop-filter: var(--frost);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), inset 0 -10px 18px -14px rgba(255, 255, 255, 0.22);
+  }
+  .lg-head[data-scrolled] .lg-glass { --tint: rgba(34, 34, 37, 0.62); }
+
+  /* A hairline rim that catches light top left and bottom right */
+  .lg-bar::after, .lg-sheet::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(168deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.07) 34%, rgba(255, 255, 255, 0.05) 68%, rgba(255, 255, 255, 0.24));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  .lg-links { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+  .lg-link, .lg-item, .lg-toggle {
+    display: inline-flex; align-items: center; min-height: 44px; border-radius: 999px;
+    font-size: 0.9375rem; color: color-mix(in srgb, var(--color-ink) 74%, transparent);
+    transition: color 0.2s var(--ease-site);
+  }
+  .lg-link { position: relative; padding: 0 16px; }
+  .lg-link:hover, .lg-item:hover, .lg-link[data-on], .lg-item[aria-current] { color: var(--color-ink); }
+
+  /* The drop of glass that marks where you are and follows the pointer. Without the script, a still pill. */
+  .lg-links:not([data-ready]) .lg-link[data-on], .lg-lens, .lg-item[aria-current] {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.07), 0 2px 8px rgba(0, 0, 0, 0.22);
+  }
+  .lg-lens { position: absolute; border-radius: 999px; opacity: 0; pointer-events: none; }
+  .lg-links[data-ready] .lg-lens {
+    --lead: 0.3s var(--ease-site);
+    --trail: 0.52s cubic-bezier(0.34, 1.3, 0.64, 1);
+    transition: left var(--lead), right var(--trail), top var(--lead), height var(--lead), opacity 0.2s var(--ease-site), transform 0.3s var(--ease-site);
+  }
+  /* The edge facing the move leads and the other catches up, so the drop stretches */
+  .lg-links[data-ready] .lg-lens[data-dir="right"] { transition: left var(--trail), right var(--lead), top var(--lead), height var(--lead), opacity 0.2s var(--ease-site), transform 0.3s var(--ease-site); }
+  .lg-lens[data-lift] { transform: scale(1.05, 1.02); }
+
+  .lg-cta {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px;
+    background: var(--color-ink); color: var(--color-bg); font-size: 0.9375rem; font-weight: 500;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 4px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Phone menu */
+  .lg-toggle { gap: 10px; padding: 0 16px; cursor: pointer; list-style: none; color: var(--color-ink); background: rgba(255, 255, 255, 0.08); }
+  .lg-toggle::-webkit-details-marker { display: none; }
+  .lg-burger { position: relative; width: 14px; height: 8px; }
+  .lg-burger::before, .lg-burger::after {
+    content: ""; position: absolute; left: 0; width: 100%; height: 1.5px; border-radius: 2px; background: currentColor;
+    transition: transform 0.3s var(--ease-site);
+  }
+  .lg-burger::before { top: 0; }
+  .lg-burger::after { bottom: 0; }
+  .lg-menu[open] .lg-burger::before { transform: translateY(3.25px) rotate(45deg); }
+  .lg-menu[open] .lg-burger::after { transform: translateY(-3.25px) rotate(-45deg); }
+  .lg-sheet {
+    position: absolute; right: 0; top: calc(100% + 8px);
+    display: flex; flex-direction: column; gap: 2px;
+    width: 14rem; max-width: calc(100vw - 40px); padding: 8px; border-radius: 26px;
+    background: rgba(36, 36, 40, 0.84);
+    --frost: blur(24px) saturate(180%);
+    backdrop-filter: var(--frost);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+    transform-origin: top right;
+  }
+  .lg-menu[open] .lg-sheet { animation: lg-open 0.35s cubic-bezier(0.34, 1.3, 0.64, 1); }
+  @keyframes lg-open { from { opacity: 0; transform: translateY(-8px) scale(0.94); } }
+  .lg-item { padding: 0 16px; }
+  .lg-sheet .lg-cta { margin-top: 6px; }
+
+  @media (max-width: 47.99rem) { .lg-wide { display: none; } }
+  @media (min-width: 48rem) { .lg-menu { display: none; } .lg-cta { margin-left: 4px; } }
+
+  /* Safari 17 and older only know the prefixed name; kept apart so the build cannot merge it away */
+  @supports (-webkit-backdrop-filter: blur(1px)) {
+    .lg-glass, .lg-sheet { -webkit-backdrop-filter: var(--frost); }
+  }
+
+  /* Solid when the visitor asks for less see-through, or the browser cannot blur */
+  @media (prefers-reduced-transparency: reduce) {
+    .lg-glass, .lg-sheet { background: var(--color-card); -webkit-backdrop-filter: none; backdrop-filter: none !important; }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .lg-glass, .lg-sheet { background: var(--color-card); }
+  }
+  @media (forced-colors: active) {
+    .lg-bar, .lg-sheet { border: 1px solid CanvasText; }
+    .lg-link[data-on], .lg-item[aria-current] { outline: 1px solid Highlight; outline-offset: -2px; }
+  }
+</style>
